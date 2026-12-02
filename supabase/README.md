@@ -48,11 +48,12 @@ Supabase needs a `role` claim in the Auth0 token. In the Auth0 dashboard:
 
 ### 4. Allow the admin page's address in Auth0
 **Applications** > your application > **Settings**:
-* **Allowed Callback URLs:** `https://caid-us.com/admin, http://localhost:5173/admin`
-* **Allowed Logout URLs:** `https://caid-us.com, http://localhost:5173`
-* **Allowed Web Origins:** `https://caid-us.com, http://localhost:5173`
+* **Allowed Callback URLs:** `https://www.caid-us.com/admin, https://caid-us.com/admin, http://localhost:5173/admin`
+* **Allowed Logout URLs:** `https://www.caid-us.com, https://caid-us.com, http://localhost:5173`
+* **Allowed Web Origins:** `https://www.caid-us.com, https://caid-us.com, http://localhost:5173`
 
-Press **Save Changes**.
+Press **Save Changes**. The live site redirects `caid-us.com` to `www.caid-us.com`, so the `www` addresses
+are the ones used in production; the address must match exactly, including `https` and `www`.
 
 ### 5. Try it
 Run `npm run dev`, open http://localhost:5173/admin, log in and add a job. Open
