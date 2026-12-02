@@ -32,10 +32,11 @@ export const TEAM = [
   // Photos live in public/team/. Edit the bios freely; they show under each name on the About page.
   { name: 'Kalyan Reddivari', role: 'Founder', photo: '/team/kalyan.jpg', initials: 'KR',
     bio: "Sets CAID's direction and works with clients on where integration and AI pay off." },
-  { name: 'Sandeep Reddivari', role: 'Co-Founder', photo: '/team/sandeep.jpg', initials: 'SR',
-    bio: "Builds CAID's client partnerships and keeps every engagement focused on outcomes." },
-  { name: 'Sangeetha Gattam', role: 'Chief of Operations', photo: '/team/sangeetha.jpg', initials: 'SG',
-    bio: 'Runs delivery, people and operations so projects ship on time and on budget.' },
+  // Hidden for now. Uncomment to show them again.
+  // { name: 'Sandeep Reddivari', role: 'Co-Founder', photo: '/team/sandeep.jpg', initials: 'SR',
+  //   bio: "Builds CAID's client partnerships and keeps every engagement focused on outcomes." },
+  // { name: 'Sangeetha Gattam', role: 'Chief of Operations', photo: '/team/sangeetha.jpg', initials: 'SG',
+  //   bio: 'Runs delivery, people and operations so projects ship on time and on budget.' },
 ];
 
 // Short company facts for the About page. Add more as needed, e.g. { label: 'Founded', value: '2019' }.
