@@ -3,14 +3,25 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Dev only: runs the email functions in api/mail/ inside `npm run dev`, the way Vercel runs them in
-// production. Their SMTP settings come from .env (SMTP_USER, SMTP_PASS, ...; see README.md).
+// production. Their settings come from .env (SMTP_USER, SMTP_PASS, SUPABASE_SECRET_KEY, ...; see README.md).
+// Keys copied from .env, so an edit to .env (which restarts the dev server) replaces them, while
+// variables set in the shell itself still win. Kept on globalThis because Vite reloads this file on restart.
+const fromDotEnv = (globalThis.__caidMailEnvKeys ||= new Set());
+
 function mailFunctions(env) {
   return {
     name: 'caid-mail-functions',
     apply: 'serve',
     configureServer(server) {
+      for (const k of fromDotEnv) {
+        if (!(k in env)) { delete process.env[k]; fromDotEnv.delete(k); } // removed from .env
+      }
       for (const [k, v] of Object.entries(env)) {
-        if (/^(SMTP_|CONTACT_TO$|CAREERS_TO$)/.test(k) && process.env[k] === undefined) process.env[k] = v;
+        if (!/^(SMTP_|SUPABASE_SECRET_KEY$|SUPABASE_URL$|CONTACT_TO$|CAREERS_TO$)/.test(k)) continue;
+        if (process.env[k] === undefined || fromDotEnv.has(k)) {
+          process.env[k] = v;
+          fromDotEnv.add(k);
+        }
       }
       server.middlewares.use(async (req, res, next) => {
         const m = /^\/api\/mail\/(contact|apply)(?:\?.*)?$/.exec(req.url || '');

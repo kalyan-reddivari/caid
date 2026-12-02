@@ -9,7 +9,6 @@
     "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {
-    "@auth0/auth0-react": "^2.31.0",
     "@supabase/supabase-js": "^2.120.0",
     "axios": "^1.7.7",
     "nodemailer": "^10.6.2",

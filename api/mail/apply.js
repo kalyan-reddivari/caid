@@ -1,9 +1,11 @@
-// POST /api/mail/apply: a job application from the Careers page. Emails it to CAREERS_TO
-// (careers@caid-us.com) with the resume attached and the candidate as Reply-To.
+// POST /api/mail/apply: a job application from the Careers page. First saves it, resume included, to the
+// database (the Applicants tab on /admin), then emails it to CAREERS_TO (careers@caid-us.com) with the
+// resume attached and the candidate as Reply-To.
 //
 // Vercel accepts request bodies up to 4.5 MB, and the resume travels as base64 (a third larger), so
 // resumes are limited to 3 MB. The Careers page checks the same limit before sending.
-import { endpoint, isEmail, mailto, opt, req, send, settings, UserError, when } from '../_lib/mail.js';
+import { saveRow, setEmailStatus } from '../_lib/db.js';
+import { endpoint, isEmail, mailto, notify, opt, req, settings, SITE_URL, UserError, when } from '../_lib/mail.js';
 
 export const MAX_RESUME_MB = 3;
 const TYPES = {
@@ -38,13 +40,24 @@ export default endpoint(async (b) => {
   if (content.length > MAX_RESUME_MB * 1024 * 1024) throw new UserError(`Your resume must be ${MAX_RESUME_MB} MB or smaller.`);
   const fileName = String(r.name).replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 150);
 
+  // 1. Save to the database first.
+  const savedId = await saveRow('submit_application', {
+    p: {
+      jobId: job.id, jobTitle: job.title, fullName, email, phone, profileUrl, coverLetter,
+      resumeName: fileName, resumeType: TYPES[ext],
+    },
+    p_resume_base64: content.toString('base64'),
+  });
+
+  // 2. Then email it.
   const first = fullName.split(' ')[0];
   const facts = [job.department, job.location, job.workMode, job.employmentType].filter(Boolean).join(' · ');
   const spec = {
     subject: `Job application: ${job.title} - ${fullName}`,
     badge: 'Job application', tone: 'teal',
     title: `${fullName} applied for ${job.title}`,
-    intro: `${facts ? `${facts}. ` : ''}The resume is attached to this email.`,
+    intro: `${facts ? `${facts}. ` : ''}The resume is attached to this email.`
+      + (savedId ? '' : ' Note: this application could not be saved to the admin page, so keep this email.'),
     rows: [
       ['Candidate', fullName],
       ['Email', email, `mailto:${email}`],
@@ -54,17 +67,22 @@ export default endpoint(async (b) => {
       ['Job ID', job.id],
       ['Resume', `${fileName} (attached)`],
       ['Applied', when()],
+      ['Admin page', savedId ? 'See all applicants' : '', `${SITE_URL}/admin?tab=applicants`],
     ],
     messageLabel: 'Why this role', message: coverLetter,
     ctaLabel: `Reply to ${first}`, ctaHref: mailto(email, `Your application for ${job.title} at CAID`),
     footer: 'Replying to this email goes straight to the candidate.',
   };
 
-  await send({
-    to: settings().careersTo,
-    replyTo: { name: fullName, address: email },
-    spec,
-    attachments: [{ filename: fileName, content, contentType: TYPES[ext] }],
+  const status = await notify({
+    savedId,
+    email: {
+      to: settings().careersTo,
+      replyTo: { name: fullName, address: email },
+      spec,
+      attachments: [{ filename: fileName, content, contentType: TYPES[ext] }],
+    },
   });
+  await setEmailStatus('application', savedId, status);
   return { message: `Application received for ${job.title}` };
 }, { maxBytes: 4_500_000 });

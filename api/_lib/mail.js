@@ -99,13 +99,37 @@ export const isEmail = (s) => /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[^\s@<>()",;]+$/.
 
 let transport;
 
+export const mailConfigured = () => !!(settings().user && settings().pass);
+
+/**
+ * The end of every form request: the submission was saved first (`savedId`, or null if saving failed),
+ * now send the email and report. Returns the email status to record: 'sent', 'failed' or 'off'.
+ * Throws when the submission was neither saved nor emailed, so the visitor knows it did not arrive.
+ */
+export async function notify({ savedId, email }) {
+  let status = 'off';
+  if (mailConfigured()) {
+    try {
+      await send(email);
+      status = 'sent';
+    } catch (err) {
+      console.error('Email failed:', err.message || err);
+      status = 'failed';
+    }
+  } else {
+    console.error('Email is not set up: SMTP_USER and SMTP_PASS are missing.');
+  }
+  if (!savedId && status !== 'sent') {
+    if (status === 'off') throw new UserError('Email is not set up on the server yet.', 503);
+    throw new UserError("We couldn't send that just now. Please try again in a minute.", 502);
+  }
+  return status;
+}
+
 /** Sends one CAID-styled email. `spec` describes its content (see emailHtml). */
 export async function send({ to, replyTo, spec, attachments = [] }) {
   const s = settings();
-  if (!s.user || !s.pass) {
-    console.error('Email is not set up: SMTP_USER and SMTP_PASS are missing.');
-    throw new UserError('Email is not set up on the server yet.', 503);
-  }
+  if (!s.user || !s.pass) throw new Error('SMTP_USER and SMTP_PASS are not set.');
   transport ||= nodemailer.createTransport({
     host: s.host,
     port: s.port,
