@@ -9,10 +9,11 @@ It talks to the separate **caid-backend** project (Spring Boot API) over `/api`.
 
 * **Public site:** Home (with the interactive stack map), Services, Process, How we build, AI adoption, AI Academy,
   Products, About (with Our team), Careers (live jobs + apply), Contact, Privacy policy, Terms of use.
-* **Job admin** (`/admin`): log in with Auth0, then add, edit, close and delete job postings. Jobs are
-  stored in **Supabase**, and only emails in its `admins` table can change them; the Careers page lists
-  the open ones. Setup: [supabase/README.md](supabase/README.md). The project URL, publishable key and
-  Auth0 IDs are in `src/site.config.js` (or `.env`).
+* **Admin** (`/admin`): log in with a username and password checked by the database, then use three
+  tabs: **Jobs** (add, edit, close, delete postings; the Careers page lists the open ones), **Applicants**
+  (everyone who applied, per role, with their resume) and **Notifications** (call requests, project briefs,
+  contact messages). Everything is stored in **Supabase**: setup and adding admins are in
+  [supabase/README.md](supabase/README.md). The project URL and publishable key are in `src/site.config.js`.
 * **Form emails:** job applications (resume attached, up to 3 MB) and the contact, project brief and
   call request forms are emailed by two Vercel functions, `api/mail/apply.js` and `api/mail/contact.js`,
   through the CAID Namecheap mailbox. See [Email from the forms](#email-from-the-forms).
@@ -75,13 +76,15 @@ email functions in `api/mail/` with the site.
 
 ## Email from the forms
 
-The forms post to `/api/mail/contact` and `/api/mail/apply`. These functions send a CAID-styled email,
-with the visitor as Reply-To, through Namecheap Private Email over SMTP. They read these environment
+The forms post to `/api/mail/contact` and `/api/mail/apply`. These functions first **save** the
+submission to Supabase (so it shows on `/admin` under Applicants or Notifications), then send a CAID-styled
+email, with the visitor as Reply-To, through Namecheap Private Email over SMTP. They read these environment
 variables (Vercel > Project > Settings > Environment Variables; for `npm run dev`, put them in `.env`,
 which is never committed):
 
 | Variable | Value |
 |---|---|
+| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) used to save submissions (required; mark it **Sensitive**) |
 | `SMTP_USER` | The mailbox that sends, e.g. `info@caid-us.com` (required) |
 | `SMTP_PASS` | That mailbox's password (required; mark it **Sensitive** in Vercel) |
 | `SMTP_HOST` | Optional, default `mail.privateemail.com` |
@@ -90,8 +93,9 @@ which is never committed):
 | `CAREERS_TO` | Optional, default `careers@caid-us.com`: job applications |
 
 After adding or changing them in Vercel, **redeploy** (Deployments > ... > Redeploy) so the functions
-pick them up. Until `SMTP_USER` and `SMTP_PASS` are set, the forms ask visitors to email
-info@caid-us.com or careers@caid-us.com instead.
+pick them up. A submission counts as received when it was saved *or* emailed: with only the secret key
+set, submissions are saved but not emailed; with only SMTP set, they are emailed but not saved. With neither,
+the forms ask visitors to email info@caid-us.com or careers@caid-us.com instead.
 
 Emails are sent *from* `SMTP_USER`, so the caid-us.com DNS records Namecheap gives you for Private Email
 (MX, SPF and DKIM) should be in place at your DNS host, or the emails may land in spam.

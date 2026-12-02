@@ -1,74 +1,72 @@
-# Jobs in Supabase
+# The CAID database (Supabase)
 
-Job postings are stored in the Supabase project **uvrjktszjbefsypbomcr**:
+The website keeps everything in the Supabase project **uvrjktszjbefsypbomcr**:
 
-* The **Careers page** reads the open jobs straight from Supabase, so a job you add or reopen shows
-  there as soon as the page is loaded.
-* The **admin page** (`/admin`) logs people in with **Auth0**. Supabase trusts that login (Third-Party
-  Auth) and only lets the email addresses in the `admins` table add, edit, close and delete jobs.
-  Everyone else, logged in or not, can only read open jobs. Postgres enforces this, not the website.
+| Table | What it holds | Who can use it |
+|---|---|---|
+| `jobs` | Job postings | Everyone reads the open ones (Careers page); admins add, edit, close and delete |
+| `applications` (+ `application_resumes`) | Job applications with the resume file | Saved by the website's server; admins read, set a status, delete (Applicants tab) |
+| `inquiries` | Call requests, project briefs, contact messages | Saved by the website's server; admins read, mark handled, delete (Notifications tab) |
+| `admin_users`, `admin_sessions` | Admin usernames, bcrypt password hashes, login sessions | Only the database's own functions |
 
-The website only holds the project URL and the *publishable* key (`src/site.config.js`, or
-`VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env`). Both are public by design. Never put the
-*secret* key (`sb_secret_…`) in the website.
+**Admin login.** `/admin` asks for a username and password. The database checks them
+(`public.admin_login`: bcrypt, and 5 wrong passwords lock the account for 15 minutes) and returns a session
+token that lasts 12 hours. The page sends the token with every request, and row-level security only shows
+or changes admin data for a valid session. Closing the browser tab logs out.
 
-## One-time setup (about 10 minutes)
+**Saving before emailing.** When someone applies or sends a request, the website's server function
+(`api/mail/*.js`) first saves it here, then emails it. If the email fails, it is still on the admin page; if
+saving fails, the email still goes out with a note.
 
-### 1. Create the tables
-Supabase dashboard > **SQL Editor** > **New query**: paste the whole of [`schema.sql`](schema.sql) and
-press **Run**. Then add yourself, and anyone else who should manage jobs, as an admin:
+**Keys.** The browser uses the *publishable* key (`src/site.config.js`), which is public by design. The
+server functions use the *secret* key (`SUPABASE_SECRET_KEY`), which only lives in Vercel's environment
+variables and your local `.env`; the database only lets it save submissions. Never put the secret key in
+the website code.
+
+## One-time setup
+
+### 1. Create or upgrade the tables
+Supabase dashboard > **SQL Editor** > **New query**: paste the whole of [`schema.sql`](schema.sql) and press
+**Run**. It is safe to run again, and it upgrades the earlier Auth0 version (your jobs are kept).
+
+### 2. Add your admins
+In the SQL Editor, run one line per admin (username: 3 to 40 lower-case letters, numbers, dots, dashes or
+underscores; password: at least 10 characters):
 
 ```sql
-insert into public.admins (email) values
-  ('you@caid-us.com'),
-  ('colleague@caid-us.com')
-on conflict do nothing;
+select public.admin_set_user('kalyan', 'choose-a-long-password', 'Kalyan Reddivari');
 ```
 
-Use the email addresses people log in to Auth0 with, in lower case.
+Run it again with a new password to reset one; that also logs the admin out everywhere. Remove an admin with
+`delete from public.admin_users where username = 'kalyan';`. Usernames and passwords can only be set from
+the SQL Editor, never from the website.
 
-### 2. Let Supabase accept Auth0 logins
-Supabase dashboard > **Authentication** > **Sign In / Providers** > **Third-Party Auth** > **Add provider** >
-**Auth0**:
-* **Tenant ID:** `dev-w0mqgqtou6c6q46z`
-* **Region:** `us`
+### 3. Give the website's server the secret key
+Supabase > **Project Settings** > **API Keys** > **Secret keys**: create or copy a secret key
+(`sb_secret_…`). Then:
+* **Vercel** > your project > **Settings** > **Environment Variables**: add `SUPABASE_SECRET_KEY` with that
+  value (mark it **Sensitive**) and **redeploy**.
+* For `npm run dev`: put `SUPABASE_SECRET_KEY=…` in your local `.env` (never committed).
 
-### 3. Give Auth0 logins the `authenticated` role
-Supabase needs a `role` claim in the Auth0 token. In the Auth0 dashboard:
-1. **Actions > Library > Create Action > Build from scratch**. Name it `Supabase role`, trigger
-   **Login / Post Login**, and replace the code with:
-   ```js
-   exports.onExecutePostLogin = async (event, api) => {
-     api.idToken.setCustomClaim('role', 'authenticated');
-     api.accessToken.setCustomClaim('role', 'authenticated');
-   };
-   ```
-   Press **Deploy**.
-2. **Actions > Triggers > post-login**: drag **Supabase role** into the flow and press **Apply**.
+Without it, applications and requests are still emailed but not saved, so they will not show on `/admin`.
 
-### 4. Allow the admin page's address in Auth0
-**Applications** > your application > **Settings**:
-* **Allowed Callback URLs:** `https://www.caid-us.com/admin, https://caid-us.com/admin, http://localhost:5173/admin`
-* **Allowed Logout URLs:** `https://www.caid-us.com, https://caid-us.com, http://localhost:5173`
-* **Allowed Web Origins:** `https://www.caid-us.com, https://caid-us.com, http://localhost:5173`
+### 4. Try it
+Open http://localhost:5173/admin (or https://www.caid-us.com/admin), log in, and add a job. Apply for it on
+the Careers page: the application appears under **Applicants** with the resume. Send the contact form: it
+appears under **Notifications**.
 
-Press **Save Changes**. The live site redirects `caid-us.com` to `www.caid-us.com`, so the `www` addresses
-are the ones used in production; the address must match exactly, including `https` and `www`.
-
-### 5. Try it
-Run `npm run dev`, open http://localhost:5173/admin, log in and add a job. Open
-http://localhost:5173/careers: the job is listed.
-
-If the admin page says it can't manage jobs, it tells you why (for example, a missing `role` claim means
-step 3 isn't active yet, and "not on the admin list" means step 1's insert is missing your email).
-Admins also need a **verified** email in Auth0: Auth0 sends a verification email at sign-up.
+## Leftovers from the Auth0 version
+The site no longer uses Auth0. If you set them up, you can remove the Auth0 provider under
+**Authentication > Third-Party Auth** in Supabase, and the Auth0 application and its "Supabase role" Action in
+the Auth0 dashboard.
 
 ## Day to day
 
-* **Add, edit, close or delete a job:** https://caid-us.com/admin. Closed jobs stay in the table but
-  leave the Careers page.
-* **Add or remove an admin:** SQL Editor, `insert into public.admins (email) values ('them@caid-us.com');`
-  or `delete from public.admins where email = 'them@caid-us.com';`. Takes effect immediately.
-* You can also see and edit jobs in **Table Editor > jobs**.
+* **Jobs:** add, edit, close, reopen or delete on the Jobs tab. Closed jobs stay but leave the Careers page.
+  Deleting a job keeps its applications.
+* **Applicants:** filter by role or status, open an applicant to see everything they sent, open or download
+  the resume, and set New / Reviewed / Shortlisted / Rejected.
+* **Notifications:** call requests, project briefs and messages; mark them handled when done.
+* You can also browse the data in **Table Editor**.
 * Free Supabase projects pause after a week without any requests. A paused project makes the Careers page
-  show its "couldn't load open roles" message until you restore it from the dashboard.
+  show "couldn't load open roles" and the admin page fail until you restore it from the dashboard.
