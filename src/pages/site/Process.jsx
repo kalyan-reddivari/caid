@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import api, { errorMessage } from '../../api/client.js';
+import { sendContact, sheetErrorMessage } from '../../api/sheet.js';
 import CallButton from '../../components/CallButton.jsx';
 import NextSteps from '../../components/NextSteps.jsx';
 import SITE from '../../site.config.js';
@@ -176,7 +176,7 @@ function ProjectBrief() {
     if (form.systems.trim()) lines.push(`Systems to connect: ${form.systems.trim()}`);
     const message = [...lines, '', 'Goals:', form.goals.trim()].join('\n');
     try {
-      await api.post('/public/contact', {
+      await sendContact({
         name: form.name, email: form.email, company: form.company, interest: 'New project brief', message,
       });
       track('form_submit', { form: 'project-brief', type: form.type, budget: form.budget });
@@ -184,7 +184,7 @@ function ProjectBrief() {
     } catch (err) {
       setState({
         sending: false,
-        error: err.response ? errorMessage(err) : `We couldn't send your brief just now. Please try again, or email ${SITE.email}.`,
+        error: sheetErrorMessage(err, `email ${SITE.email}`),
         done: false,
       });
     }

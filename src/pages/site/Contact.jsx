@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import api, { errorMessage } from '../../api/client.js';
+import { sendContact, sheetErrorMessage } from '../../api/sheet.js';
 import CallButton from '../../components/CallButton.jsx';
 import NextSteps from '../../components/NextSteps.jsx';
 import SITE, { hasBooking } from '../../site.config.js';
@@ -29,7 +29,7 @@ export default function Contact() {
     e.preventDefault();
     setState({ sending: true, error: '', done: false });
     try {
-      await api.post('/public/contact', form);
+      await sendContact(form);
       track('form_submit', { form: 'contact', interest: form.interest });
       setState({ sending: false, error: '', done: true });
     } catch (err) {
@@ -124,6 +124,5 @@ export default function Contact() {
 }
 
 function friendlyError(err) {
-  if (!err.response) return `We couldn't send your message just now. Please try again, or email ${SITE.email}.`;
-  return errorMessage(err);
+  return sheetErrorMessage(err, `email ${SITE.email}`);
 }

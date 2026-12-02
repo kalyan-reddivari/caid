@@ -95,10 +95,11 @@ function LeadershipSection() {
   const facts = COMPANY_FACTS.filter((f) => f.value || (f.placeholder && live([f]).length));
   if (!team.length && !facts.length) return null;
   return (
-    <section className="section">
+    <section className="section" id="team">
       <div className="wrap">
         <Reveal className="section-head">
           <div>
+            {team.length > 0 && <span className="eyebrow">Our team</span>}
             <h2>{team.length ? 'The people you will work with' : 'CAID at a glance'}</h2>
             <p className="muted">Senior people lead every engagement, from the first call to handover.</p>
           </div>
@@ -109,7 +110,9 @@ function LeadershipSection() {
             {team.map((p, i) => (
               <Reveal as="article" key={i} className={`team-card${p.placeholder ? ' is-placeholder' : ''}`} delay={i * 100}>
                 {p.placeholder && <PlaceholderTag />}
-                <span className="team-avatar" aria-hidden="true">{p.initials}</span>
+                {p.photo
+                  ? <img className="team-photo" src={p.photo} alt={`${p.name}, ${p.role}`} width="112" height="112" loading="lazy" />
+                  : <span className="team-avatar" aria-hidden="true">{p.initials}</span>}
                 <h3>{p.name}</h3>
                 <span className="team-role">{p.role}</span>
                 <p>{p.bio}</p>

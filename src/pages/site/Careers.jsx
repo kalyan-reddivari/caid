@@ -1,56 +1,71 @@
-import { useEffect, useState } from 'react';
-import api, { errorMessage } from '../../api/client.js';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { fetchOpenJobs, jobsConnected } from '../../api/jobs.js';
 import Modal from '../../components/Modal.jsx';
-import { Link } from 'react-router-dom';
 import { CareersArt } from '../../components/Graphics.jsx';
 import { LearnMiniArt } from '../../components/AIGraphics.jsx';
+import { ApplyForm, JobCard, JobDetails } from '../../components/careers/JobPosting.jsx';
 import SITE from '../../site.config.js';
-import { track } from '../../utils/track.js';
-import { date, label } from '../../utils/format.js';
 import DotTerrain from '../../components/fx/DotTerrain.jsx';
 
-const EMPTY = { fullName: '', email: '', phone: '', profileUrl: '', coverLetter: '' };
+const ALL = '';
+const uniq = (values) => [...new Set(values.filter(Boolean))].sort();
 
 export default function Careers() {
+  const [params, setParams] = useSearchParams();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState(null);
   const [applying, setApplying] = useState(false);
-  const [form, setForm] = useState(EMPTY);
-  const [status, setStatus] = useState({ sending: false, error: '', done: false });
+  const [sending, setSending] = useState(false);
+  const [doneName, setDoneName] = useState('');
+  const [filter, setFilter] = useState({ q: '', department: ALL, workMode: ALL });
 
+  // Read from Supabase on every visit, so a job saved at /admin shows on the next page load.
   useEffect(() => {
-    api.get('/public/jobs')
-      .then((r) => setJobs(r.data))
+    if (!jobsConnected()) { setLoading(false); return; }
+    fetchOpenJobs()
+      .then(setJobs)
       .catch(() => setError('unavailable'))
       .finally(() => setLoading(false));
   }, []);
 
+  // A shared link like /careers?role=CAID-004 opens that role.
+  useEffect(() => {
+    const id = params.get('role');
+    if (!id || !jobs.length) return;
+    const job = jobs.find((j) => String(j.id) === id);
+    if (job) setViewing(job);
+  }, [jobs, params]);
+
+  const departments = useMemo(() => uniq(jobs.map((j) => j.department)), [jobs]);
+  const workModes = useMemo(() => uniq(jobs.map((j) => j.workMode)), [jobs]);
+  const shown = useMemo(() => {
+    const q = filter.q.trim().toLowerCase();
+    return jobs.filter((j) =>
+      (!filter.department || j.department === filter.department)
+      && (!filter.workMode || j.workMode === filter.workMode)
+      && (!q || [j.title, j.department, j.location, j.description].join(' ').toLowerCase().includes(q)));
+  }, [jobs, filter]);
+
+  const open = (job, apply = false) => {
+    setViewing(job);
+    setApplying(apply);
+    setDoneName('');
+    setParams({ role: String(job.id) }, { replace: true });
+  };
+
   const close = () => {
+    if (sending) return;
     setViewing(null);
     setApplying(false);
-    setForm(EMPTY);
-    setStatus({ sending: false, error: '', done: false });
+    setDoneName('');
+    setParams({}, { replace: true });
   };
 
-  const submit = async (e) => {
-    e.preventDefault();
-    setStatus({ sending: true, error: '', done: false });
-    try {
-      await api.post(`/public/jobs/${viewing.id}/apply`, form);
-      track('form_submit', { form: 'job-application', job: viewing.title });
-      setStatus({ sending: false, error: '', done: true });
-    } catch (err) {
-      setStatus({
-        sending: false,
-        error: err.response ? errorMessage(err) : `We couldn't send your application just now. Please try again, or email ${SITE.careersEmail}.`,
-        done: false,
-      });
-    }
-  };
-
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const setF = (k) => (e) => setFilter({ ...filter, [k]: e.target.value });
+  const filtering = filter.q || filter.department || filter.workMode;
 
   return (
     <>
@@ -60,6 +75,7 @@ export default function Careers() {
           <div>
             <h1>Careers at CAID</h1>
             <p>Work on real client systems, learn from senior engineers, and help teams adopt AI responsibly.</p>
+            <a className="btn btn-primary" href="#roles">See open roles</a>
           </div>
           <CareersArt />
         </div>
@@ -78,36 +94,52 @@ export default function Careers() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" id="roles">
         <div className="wrap">
-          <h2>Open roles</h2>
+          <div className="roles-head">
+            <div>
+              <h2>Open roles</h2>
+              {!loading && jobs.length > 0 && (
+                <p className="muted">{jobs.length} open {jobs.length === 1 ? 'role' : 'roles'}. Apply in two minutes with your resume.</p>
+              )}
+            </div>
+            {jobs.length > 2 && (
+              <div className="roles-filter" role="search">
+                <input type="search" placeholder="Search roles" aria-label="Search roles" value={filter.q} onChange={setF('q')} />
+                {departments.length > 1 && (
+                  <select aria-label="Department" value={filter.department} onChange={setF('department')}>
+                    <option value={ALL}>All departments</option>
+                    {departments.map((d) => <option key={d}>{d}</option>)}
+                  </select>
+                )}
+                {workModes.length > 1 && (
+                  <select aria-label="Work mode" value={filter.workMode} onChange={setF('workMode')}>
+                    <option value={ALL}>Any work mode</option>
+                    {workModes.map((d) => <option key={d}>{d}</option>)}
+                  </select>
+                )}
+              </div>
+            )}
+          </div>
+
           {loading && <p className="muted">Loading roles…</p>}
           {!loading && (error || jobs.length === 0) && (
             <div className="empty-roles">
               <p>
-                {error
-                  ? "We couldn't load open roles right now."
-                  : 'No roles are open right now.'}{' '}
+                {error ? "We couldn't load open roles right now." : 'No roles are open right now.'}{' '}
                 Send your profile to <a href={`mailto:${SITE.careersEmail}`}>{SITE.careersEmail}</a> and
                 we will get back to you, or keep it on file for the next opening.
               </p>
             </div>
           )}
-          <div>
-            {jobs.map((j) => (
-              <div className="job-row" key={j.id}>
-                <div>
-                  <h3>{j.title}</h3>
-                  <div className="job-meta">
-                    <span>{j.department}</span>
-                    <span>{j.location}</span>
-                    <span>{label(j.employmentType)}</span>
-                    {j.experience && <span>{j.experience}</span>}
-                    <span>Posted {date(j.postedDate)}</span>
-                  </div>
-                </div>
-                <button className="btn btn-ghost" onClick={() => setViewing(j)}>View role</button>
-              </div>
+          {!loading && jobs.length > 0 && shown.length === 0 && (
+            <div className="empty-roles">
+              <p>No roles match {filtering ? 'those filters' : 'yet'}. <button type="button" className="link-btn" onClick={() => setFilter({ q: '', department: ALL, workMode: ALL })}>Clear filters</button></p>
+            </div>
+          )}
+          <div className="job-list">
+            {shown.map((j) => (
+              <JobCard key={j.id} job={j} onView={() => open(j)} onApply={() => open(j, true)} />
             ))}
           </div>
         </div>
@@ -115,46 +147,29 @@ export default function Careers() {
 
       {viewing && (
         <Modal
-          title={applying ? `Apply: ${viewing.title}` : viewing.title}
+          title={applying && !doneName ? `Apply: ${viewing.title}` : viewing.title}
           onClose={close}
           footer={
-            status.done ? <button className="btn btn-primary" onClick={close}>Done</button>
+            doneName ? <button className="btn btn-primary" onClick={close}>Done</button>
               : applying ? (
                 <>
-                  <button className="btn btn-ghost" onClick={() => setApplying(false)}>Back to role</button>
-                  <button className="btn btn-primary" type="submit" form="apply-form" disabled={status.sending}>
-                    {status.sending ? 'Sending…' : 'Send application'}
+                  <button className="btn btn-ghost" onClick={() => setApplying(false)} disabled={sending}>Back to role</button>
+                  <button className="btn btn-primary" type="submit" form="apply-form" disabled={sending}>
+                    {sending ? 'Sending…' : 'Send application'}
                   </button>
                 </>
               ) : <button className="btn btn-primary" onClick={() => setApplying(true)}>Apply for this role</button>
           }
         >
-          {status.done ? (
-            <div className="alert alert-ok">Application sent. Our team reviews every application and replies within five working days.</div>
+          {doneName ? (
+            <div className="alert alert-ok" role="status">
+              Thank you, {doneName.split(' ')[0]}. Your application for {viewing.title} is with our team.
+              We read every application and reply within five working days.
+            </div>
           ) : applying ? (
-            <form id="apply-form" className="form-grid" onSubmit={submit}>
-              {status.error && <div className="alert alert-error full">{status.error}</div>}
-              <label className="field"><span>Full name *</span><input required autoComplete="name" value={form.fullName} onChange={set('fullName')} /></label>
-              <label className="field"><span>Email *</span><input type="email" required autoComplete="email" value={form.email} onChange={set('email')} /></label>
-              <label className="field"><span>Phone</span><input type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} /></label>
-              <label className="field"><span>Resume or LinkedIn link</span><input type="url" autoComplete="url" placeholder="https://" value={form.profileUrl} onChange={set('profileUrl')} /></label>
-              <label className="field full"><span>Why this role?</span><textarea value={form.coverLetter} onChange={set('coverLetter')} /></label>
-              <p className="full small muted">We use your details only to consider you for roles at CAID. <Link to="/privacy">Privacy policy</Link></p>
-            </form>
+            <ApplyForm job={viewing} formId="apply-form" onSending={setSending} onDone={setDoneName} />
           ) : (
-            <>
-              <div className="job-meta" style={{ marginBottom: '1rem' }}>
-                <span>{viewing.department}</span><span>{viewing.location}</span>
-                <span>{label(viewing.employmentType)}</span>{viewing.experience && <span>{viewing.experience}</span>}
-              </div>
-              <p>{viewing.description}</p>
-              {viewing.requirements && (
-                <>
-                  <h3>What you bring</h3>
-                  <ul>{viewing.requirements.split('\n').filter(Boolean).map((r) => <li key={r}>{r}</li>)}</ul>
-                </>
-              )}
-            </>
+            <JobDetails job={viewing} />
           )}
         </Modal>
       )}

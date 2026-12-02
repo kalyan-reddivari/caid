@@ -25,7 +25,7 @@ All in `src/site.config.js`.
       slots. Until then, every "Book a call" button opens the contact form with "Discovery call" selected.
 - [ ] **Phone number.** The old `+1 (404) 555-0100` was a fictional number and has been removed.
       Add the real one to `phone` (e.g. `+14045551234`) and `phoneDisplay`, or leave both empty.
-- [ ] **Email addresses.** Confirm `hello@caid.com` and `careers@caid.com` are real inboxes.
+- [x] **Email addresses.** `info@caid-us.com` and `careers@caid-us.com`.
 - [ ] **Website address.** Confirm `url` (`https://caid.com`), or build with `VITE_SITE_URL=https://your-domain`.
       It is used for canonical links, the sitemap and share previews.
 - [ ] **Social links.** LinkedIn and GitHub in `social`, if you want them in search results.
