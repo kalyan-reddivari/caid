@@ -20,8 +20,8 @@ const SITE = {
   },
   // Auth0 login for the /admin page only (Single Page Application). These two values are public by design,
   // not secrets. In the Auth0 application settings list:
-  //   Allowed Callback URLs: https://caid-us.com/admin, http://localhost:5173/admin
-  //   Allowed Logout URLs and Allowed Web Origins: https://caid-us.com, http://localhost:5173
+  //   Allowed Callback URLs: https://www.caid-us.com/admin, https://caid-us.com/admin, http://localhost:5173/admin
+  //   Allowed Logout URLs and Allowed Web Origins: https://www.caid-us.com, https://caid-us.com, http://localhost:5173
   // Supabase trusts this tenant through Third-Party Auth (supabase/README.md).
   auth0: {
     domain: import.meta.env.VITE_AUTH0_DOMAIN || 'dev-w0mqgqtou6c6q46z.us.auth0.com',
