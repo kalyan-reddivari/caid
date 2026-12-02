@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { sendContact, sheetErrorMessage } from '../../api/sheet.js';
+import { sendContact, formErrorMessage } from '../../api/forms.js';
 import CallButton from '../../components/CallButton.jsx';
 import NextSteps from '../../components/NextSteps.jsx';
 import SITE, { hasBooking } from '../../site.config.js';
@@ -124,5 +124,5 @@ export default function Contact() {
 }
 
 function friendlyError(err) {
-  return sheetErrorMessage(err, `email ${SITE.email}`);
+  return formErrorMessage(err, `email ${SITE.email}`);
 }

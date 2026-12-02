@@ -13,9 +13,9 @@ It talks to the separate **caid-backend** project (Spring Boot API) over `/api`.
   stored in **Supabase**, and only emails in its `admins` table can change them; the Careers page lists
   the open ones. Setup: [supabase/README.md](supabase/README.md). The project URL, publishable key and
   Auth0 IDs are in `src/site.config.js` (or `.env`).
-* **Form emails:** job applications (resume attached) and the contact forms are emailed by a Google Apps
-  Script, not the portal backend: see [google-apps-script/README.md](google-apps-script/README.md),
-  then set `formsUrl` in `src/site.config.js` (or `VITE_FORMS_URL`).
+* **Form emails:** job applications (resume attached, up to 3 MB) and the contact, project brief and
+  call request forms are emailed by two Vercel functions, `api/mail/apply.js` and `api/mail/contact.js`,
+  through the CAID Namecheap mailbox. See [Email from the forms](#email-from-the-forms).
 * **Portal:** Login, Dashboard, My profile, Documents, Payroll and payslips, Projects, Clients,
   Inquiries, Employees, Skills, Job postings and applications. Menu items and buttons show according to the permissions of the user's role (eleven roles; see the backend README). The server enforces the same rules, so hiding something here is only a convenience.
 
@@ -69,6 +69,32 @@ location / { try_files $uri $uri/index.html /app.html; }
 ```
 
 To preview the production build on your machine: `npm run preview`.
+
+On **Vercel**, `vercel.json` already does this for `/admin`, `/login` and `/portal`, and deploys the
+email functions in `api/mail/` with the site.
+
+## Email from the forms
+
+The forms post to `/api/mail/contact` and `/api/mail/apply`. These functions send a CAID-styled email,
+with the visitor as Reply-To, through Namecheap Private Email over SMTP. They read these environment
+variables (Vercel > Project > Settings > Environment Variables; for `npm run dev`, put them in `.env`,
+which is never committed):
+
+| Variable | Value |
+|---|---|
+| `SMTP_USER` | The mailbox that sends, e.g. `info@caid-us.com` (required) |
+| `SMTP_PASS` | That mailbox's password (required; mark it **Sensitive** in Vercel) |
+| `SMTP_HOST` | Optional, default `mail.privateemail.com` |
+| `SMTP_PORT` | Optional, default `465` (SSL); `587` uses STARTTLS |
+| `CONTACT_TO` | Optional, default `info@caid-us.com`: contact form, project brief, call request |
+| `CAREERS_TO` | Optional, default `careers@caid-us.com`: job applications |
+
+After adding or changing them in Vercel, **redeploy** (Deployments > ... > Redeploy) so the functions
+pick them up. Until `SMTP_USER` and `SMTP_PASS` are set, the forms ask visitors to email
+info@caid-us.com or careers@caid-us.com instead.
+
+Emails are sent *from* `SMTP_USER`, so the caid-us.com DNS records Namecheap gives you for Private Email
+(MX, SPF and DKIM) should be in place at your DNS host, or the emails may land in spam.
 
 ## Customizing
 
