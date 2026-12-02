@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { sendContact, sheetErrorMessage } from '../../api/sheet.js';
+import { sendContact, formErrorMessage } from '../../api/forms.js';
 import CallButton from '../../components/CallButton.jsx';
 import NextSteps from '../../components/NextSteps.jsx';
 import SITE from '../../site.config.js';
@@ -184,7 +184,7 @@ function ProjectBrief() {
     } catch (err) {
       setState({
         sending: false,
-        error: sheetErrorMessage(err, `email ${SITE.email}`),
+        error: formErrorMessage(err, `email ${SITE.email}`),
         done: false,
       });
     }

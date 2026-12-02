@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { sendApplication, sheetErrorMessage } from '../../api/sheet.js';
+import { formErrorMessage, MAX_RESUME_MB, sendApplication } from '../../api/forms.js';
 import SITE from '../../site.config.js';
 import { track } from '../../utils/track.js';
 import { date, label } from '../../utils/format.js';
 
-// The standard job-posting layout used on the Careers page and the admin preview. Postings live on the
-// Jobs tab of the CAID Website Google Sheet and are added from /admin.
+// The standard job-posting layout used on the Careers page and the admin preview. Postings are stored in
+// Supabase and added from /admin.
 
 // One item per line; bullets typed by hand ("- ", "* ", "• ") are dropped.
 const lines = (text) => (text || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•·–]\s+|•)/, '').trim()).filter(Boolean);
@@ -88,11 +88,11 @@ export function JobDetails({ job }) {
 }
 
 const RESUME_TYPES = ['.pdf', '.doc', '.docx'];
-const MAX_MB = 10;
+const MAX_MB = MAX_RESUME_MB;
 const EMPTY = { fullName: '', email: '', phone: '', profileUrl: '', coverLetter: '' };
 
 /**
- * Application form. Sends the details and the resume to the CAID Website Apps Script, which emails
+ * Application form. Sends the details and the resume to api/mail/apply.js, which emails
  * everything, resume attached, to the careers inbox.
  */
 export function ApplyForm({ job, formId, onSending, onDone }) {
@@ -136,7 +136,7 @@ export function ApplyForm({ job, formId, onSending, onDone }) {
       track('form_submit', { form: 'job-application', job: job.title });
       onDone(form.fullName);
     } catch (err) {
-      setError(sheetErrorMessage(err, `email your resume to ${SITE.careersEmail}`));
+      setError(formErrorMessage(err, `email your resume to ${SITE.careersEmail}`));
     } finally {
       onSending(false);
     }

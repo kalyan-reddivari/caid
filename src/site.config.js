@@ -9,9 +9,9 @@ const SITE = {
   url: (import.meta.env.VITE_SITE_URL || 'https://caid.com').replace(/\/$/, ''),
   email: 'info@caid-us.com',
   careersEmail: 'careers@caid-us.com',
-  // Web app URL of the CAID Website Apps Script (see google-apps-script/README.md), which emails job
-  // applications and the contact forms.
-  formsUrl: import.meta.env.VITE_FORMS_URL || '',
+  // Where the forms are sent: the email functions in api/mail/, which Vercel serves at /api/mail.
+  // They mail through the Namecheap mailbox set in Vercel's environment variables (see README.md).
+  mailApi: import.meta.env.VITE_MAIL_API || '/api/mail',
   // Supabase project that stores the job postings (see supabase/README.md). The publishable key is public
   // by design; row-level security in the database decides who may change jobs. Never put the secret key here.
   supabase: {
