@@ -92,7 +92,7 @@ const MAX_MB = 10;
 const EMPTY = { fullName: '', email: '', phone: '', profileUrl: '', coverLetter: '' };
 
 /**
- * Application form. Sends the details and the resume to the CAID Website sheet script, which emails
+ * Application form. Sends the details and the resume to the CAID Website Apps Script, which emails
  * everything, resume attached, to the careers inbox.
  */
 export function ApplyForm({ job, formId, onSending, onDone }) {
@@ -132,7 +132,7 @@ export function ApplyForm({ job, formId, onSending, onDone }) {
     onSending(true);
     const fields = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
     try {
-      await sendApplication(job.id, fields, resume);
+      await sendApplication(job, fields, resume);
       track('form_submit', { form: 'job-application', job: job.title });
       onDone(form.fullName);
     } catch (err) {

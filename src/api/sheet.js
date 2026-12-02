@@ -1,15 +1,9 @@
-// Talks to the "CAID Website" Google Sheet script (google-apps-script/Code.gs), which stores the job
-// openings and emails the website's forms. Requests use text/plain so the browser sends them without a
-// CORS preflight, which Apps Script web apps do not answer.
+// Talks to the CAID Website Apps Script (google-apps-script/Code.gs), which emails job applications and
+// the contact forms. (Job postings themselves are in Supabase: see jobs.js.) Requests use text/plain so
+// the browser sends them without a CORS preflight, which Apps Script web apps do not answer.
 import SITE from '../site.config.js';
 
-export class SheetError extends Error {
-  /** `code` is set for errors the page reacts to, e.g. 'auth_expired' or 'not_admin'. */
-  constructor(message, code = '') {
-    super(message);
-    this.code = code;
-  }
-}
+export class SheetError extends Error {}
 
 const NOT_CONNECTED = 'not-connected';
 
@@ -22,7 +16,7 @@ async function parse(res) {
   } catch {
     throw new SheetError('The server sent an unexpected reply.');
   }
-  if (!data.ok) throw new SheetError(data.error || 'The request failed.', data.code || '');
+  if (!data.ok) throw new SheetError(data.error || 'The request failed.');
   return data;
 }
 
@@ -41,20 +35,6 @@ async function post(action, payload = {}) {
   return parse(res);
 }
 
-/** Open jobs for the Careers page. */
-export async function fetchOpenJobs() {
-  const res = await fetch(`${url()}?action=jobs`, { redirect: 'follow' });
-  return (await parse(res)).jobs;
-}
-
-// ---- admin: `token` is the signed-in admin's Auth0 access token, which the script checks with Auth0 ----
-
-export const adminJobs = (token) => post('adminJobs', { token });
-export const saveJob = (token, job) => post('saveJob', { token, job });
-export const deleteJob = (token, id) => post('deleteJob', { token, id });
-
-// ---- forms ----
-
 export const sendContact = (form) => post('contact', form);
 
 function toBase64(file) {
@@ -66,9 +46,15 @@ function toBase64(file) {
   });
 }
 
-export async function sendApplication(jobId, form, resumeFile) {
+/** `job` is the posting being applied for; its details go into the email to the careers inbox. */
+export async function sendApplication(job, form, resumeFile) {
   const data = await toBase64(resumeFile);
-  return post('apply', { jobId, ...form, resume: { name: resumeFile.name, type: resumeFile.type, data } });
+  const { id, title, department, location, workMode, employmentType } = job;
+  return post('apply', {
+    job: { id, title, department, location, workMode, employmentType },
+    ...form,
+    resume: { name: resumeFile.name, type: resumeFile.type, data },
+  });
 }
 
 /**

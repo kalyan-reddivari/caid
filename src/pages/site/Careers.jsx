@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { fetchOpenJobs } from '../../api/sheet.js';
+import { fetchOpenJobs, jobsConnected } from '../../api/jobs.js';
 import Modal from '../../components/Modal.jsx';
 import { CareersArt } from '../../components/Graphics.jsx';
 import { LearnMiniArt } from '../../components/AIGraphics.jsx';
@@ -22,7 +22,9 @@ export default function Careers() {
   const [doneName, setDoneName] = useState('');
   const [filter, setFilter] = useState({ q: '', department: ALL, workMode: ALL });
 
+  // Read from Supabase on every visit, so a job saved at /admin shows on the next page load.
   useEffect(() => {
+    if (!jobsConnected()) { setLoading(false); return; }
     fetchOpenJobs()
       .then(setJobs)
       .catch(() => setError('unavailable'))

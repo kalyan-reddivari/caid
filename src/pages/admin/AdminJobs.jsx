@@ -5,13 +5,13 @@ import Modal from '../../components/Modal.jsx';
 import Wordmark from '../../components/Wordmark.jsx';
 import { JobDetails } from '../../components/careers/JobPosting.jsx';
 import Auth0ProviderWithNavigate from '../../context/Auth0ProviderWithNavigate.jsx';
-import { adminJobs, deleteJob, saveJob, SheetError, sheetConnected, sheetErrorMessage } from '../../api/sheet.js';
+import { adminClient, adminJobs, adminStatus, deleteJob, JobsError, jobsConnected, saveJob } from '../../api/jobs.js';
+import SITE from '../../site.config.js';
 import { date } from '../../utils/format.js';
 
-// Job admin at /admin. Jobs are stored on the "Jobs" tab of the CAID Website Google Sheet
-// (google-apps-script/README.md). People log in with Auth0; every request carries their Auth0 access
-// token, and the sheet's script checks it with Auth0 and against its ADMIN_EMAILS list. Hiding the
-// page here is only a convenience: the script is what enforces access.
+// Job admin at /admin. Jobs are stored in Supabase (supabase/README.md). People log in with Auth0; every
+// request carries their Auth0 ID token, which Supabase accepts through Third-Party Auth, and row-level
+// security only lets emails in the admins table change jobs. Hiding the page here is only a convenience.
 
 const WORK_MODES = ['On-site', 'Hybrid', 'Remote'];
 const EMPLOYMENT_TYPES = ['Full time', 'Part time', 'Contract', 'Internship'];
@@ -23,9 +23,25 @@ const EMPTY_JOB = {
 };
 
 // Auth0 SDK errors (e.g. login_required when the Auth0 session ended) carry an `error` code.
-const isAuth0Error = (err) => !!err && !(err instanceof SheetError) && typeof err.error === 'string';
-const needsNewLogin = (err) => isAuth0Error(err) || (err instanceof SheetError && err.code === 'auth_expired');
-const failure = (err) => sheetErrorMessage(err, 'check the setup in google-apps-script/README.md');
+const isAuth0Error = (err) => !!err && !(err instanceof JobsError) && typeof err.error === 'string';
+const needsNewLogin = (err) => isAuth0Error(err) || (err instanceof JobsError && err.code === 'auth_expired');
+const isAccessError = (err) => err instanceof JobsError && (err.code === 'not_admin' || err.code === 'auth_rejected');
+const failure = (err) => (err instanceof JobsError ? err.message : 'Something went wrong. Please try again.');
+
+// Supabase project's table editor, e.g. https://supabase.com/dashboard/project/<ref>/editor
+const projectRef = (() => { try { return new URL(SITE.supabase.url).hostname.split('.')[0]; } catch { return ''; } })();
+const tableUrl = projectRef ? `https://supabase.com/dashboard/project/${projectRef}/editor` : '';
+
+/** Why a logged-in person can't manage jobs, from Supabase's admin_status(), or '' if they can. */
+function accessProblem(s) {
+  if (s.role !== 'authenticated') {
+    return "Supabase received your login without the 'authenticated' role. Add the Auth0 Action in step 3 of "
+      + 'supabase/README.md, then log out and log in again.';
+  }
+  if (!s.emailVerified) return 'Verify your email address first: open the email Auth0 sent you, then log out and log in again.';
+  if (!s.isAdmin) return `${s.email || 'This account'} is not on the admin list. Ask the site owner to add it to the admins table in Supabase.`;
+  return '';
+}
 
 function useAdminMeta() {
   useEffect(() => {
@@ -49,50 +65,60 @@ export default function AdminJobs() {
 }
 
 function AdminApp() {
-  const { isLoading, isAuthenticated, error: authError, user, loginWithRedirect, logout, getAccessTokenSilently } = useAuth0();
+  const { isLoading, isAuthenticated, error: authError, user, loginWithRedirect, logout, getAccessTokenSilently, getIdTokenClaims } = useAuth0();
   const [jobs, setJobs] = useState(null);
-  const [sheetUrl, setSheetUrl] = useState('');
   const [error, setError] = useState('');
   const [denied, setDenied] = useState('');
   const [expired, setExpired] = useState(false);
   const [notice, setNotice] = useState('');
 
-  // The SDK caches the access token and renews it when needed.
-  const getToken = useCallback(() => getAccessTokenSilently(), [getAccessTokenSilently]);
+  // Supabase gets the Auth0 ID token (a signed JWT with the email). getAccessTokenSilently renews the
+  // Auth0 session, and with it the ID token, when needed; a token close to expiry is renewed first.
+  const getIdToken = useCallback(async () => {
+    await getAccessTokenSilently();
+    let claims = await getIdTokenClaims();
+    if (!claims?.__raw || claims.exp * 1000 < Date.now() + 60_000) {
+      await getAccessTokenSilently({ cacheMode: 'off' });
+      claims = await getIdTokenClaims();
+    }
+    if (!claims?.__raw) throw new JobsError('Please log in again.', 'auth_expired');
+    return claims.__raw;
+  }, [getAccessTokenSilently, getIdTokenClaims]);
+  const db = useMemo(() => adminClient(getIdToken), [getIdToken]);
 
   const handleError = useCallback((err) => {
     if (needsNewLogin(err)) setExpired(true);
-    else if (err instanceof SheetError && err.code === 'not_admin') setDenied(err.message);
+    else if (isAccessError(err)) setDenied(err.message);
     else setError(failure(err));
   }, []);
 
   const load = useCallback(async () => {
     setError('');
     try {
-      const data = await adminJobs(await getToken());
-      setJobs(data.jobs);
-      setSheetUrl(data.sheetUrl || '');
+      const problem = accessProblem(await adminStatus(db));
+      if (problem) { setDenied(problem); return; }
+      setJobs(await adminJobs(db));
     } catch (err) {
       handleError(err);
     }
-  }, [getToken, handleError]);
+  }, [db, handleError]);
 
   useEffect(() => {
-    if (isAuthenticated && sheetConnected()) load();
+    if (isAuthenticated && jobsConnected()) load();
   }, [isAuthenticated, load]);
 
   const logIn = () => loginWithRedirect({ appState: { returnTo: '/admin' } });
   const logOut = () => logout({ logoutParams: { returnTo: window.location.origin } });
 
   let body;
-  if (!sheetConnected()) body = <NotConnected />;
-  else if (isLoading) body = <p className="muted admin-narrow" role="status">Checking your sign-in…</p>;
+  if (isLoading) body = <p className="muted admin-narrow" role="status">Checking your sign-in…</p>;
   else if (!isAuthenticated || expired) {
     body = (
       <SignIn onLogIn={logIn}
         message={authError ? `Login failed: ${authError.message}` : expired ? 'Your sign-in has expired. Please log in again.' : ''} />
     );
-  } else if (denied) body = <Denied email={user?.email} message={denied} onLogOut={logOut} />;
+  } else if (!jobsConnected()) body = <NotConnected />;
+  else if (denied) body = <Denied email={user?.email} message={denied} onLogOut={logOut} />;
   else if (!jobs) {
     body = error ? (
       <div className="panel admin-narrow">
@@ -102,7 +128,7 @@ function AdminApp() {
     ) : <p className="muted admin-narrow" role="status">Loading jobs…</p>;
   } else {
     body = (
-      <JobsBoard getToken={getToken} onError={handleError} jobs={jobs} sheetUrl={sheetUrl} error={error} notice={notice}
+      <JobsBoard db={db} onError={handleError} jobs={jobs} error={error} notice={notice}
         setNotice={setNotice} setError={setError} reload={load} />
     );
   }
@@ -128,10 +154,11 @@ function AdminApp() {
 function NotConnected() {
   return (
     <div className="panel admin-narrow">
-      <h1>Connect the job sheet first</h1>
+      <h1>Connect Supabase first</h1>
       <p className="muted">
-        Jobs are kept in the CAID Website Google Sheet. Follow <code>google-apps-script/README.md</code> in the
-        website code to create it, then put its Web app URL in <code>formsUrl</code> in <code>src/site.config.js</code> and rebuild.
+        You're logged in, but the website has no Supabase project to keep jobs in. Set <code>supabase</code> in{' '}
+        <code>src/site.config.js</code> (or <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>)
+        and follow <code>supabase/README.md</code>.
       </p>
     </div>
   );
@@ -163,7 +190,7 @@ function Denied({ email, message, onLogOut }) {
   );
 }
 
-function JobsBoard({ getToken, onError, jobs, sheetUrl, error, notice, setNotice, setError, reload }) {
+function JobsBoard({ db, onError, jobs, error, notice, setNotice, setError, reload }) {
   const [show, setShow] = useState('Open');
   const [editing, setEditing] = useState(null); // null = closed; {} = new job; job = edit
   const [busyId, setBusyId] = useState('');
@@ -181,7 +208,7 @@ function JobsBoard({ getToken, onError, jobs, sheetUrl, error, notice, setNotice
     setError('');
     setNotice('');
     try {
-      await fn(await getToken());
+      await fn();
       await reload();
       setNotice(done);
     } catch (err) {
@@ -193,13 +220,13 @@ function JobsBoard({ getToken, onError, jobs, sheetUrl, error, notice, setNotice
 
   const toggle = (job) => {
     const status = job.status === 'Open' ? 'Closed' : 'Open';
-    act(job, (token) => saveJob(token, { ...job, status, isNew: false }),
+    act(job, () => saveJob(db, { ...job, status }, false),
       status === 'Open' ? `${job.title} is open again and back on the Careers page.` : `${job.title} is closed and no longer on the Careers page.`);
   };
 
   const remove = (job) => {
-    if (!window.confirm(`Delete "${job.title}" (${job.id}) from the sheet?\n\nThis cannot be undone. To take it off the website but keep it, use Close instead.`)) return;
-    act(job, (token) => deleteJob(token, job.id), `${job.title} was deleted.`);
+    if (!window.confirm(`Delete "${job.title}" (${job.id})?\n\nThis cannot be undone. To take it off the website but keep it, use Close instead.`)) return;
+    act(job, () => deleteJob(db, job.id), `${job.title} was deleted.`);
   };
 
   return (
@@ -207,10 +234,10 @@ function JobsBoard({ getToken, onError, jobs, sheetUrl, error, notice, setNotice
       <div className="admin-head">
         <div>
           <h1>Job postings</h1>
-          <p className="muted">Open jobs appear on the Careers page within a minute. Applications are emailed to careers@caid-us.com.</p>
+          <p className="muted">Open jobs show on the Careers page as soon as you save. Applications are emailed to {SITE.careersEmail}.</p>
         </div>
         <div className="admin-actions">
-          {sheetUrl && <a className="btn btn-ghost" href={sheetUrl} target="_blank" rel="noreferrer">Open the sheet</a>}
+          {tableUrl && <a className="btn btn-ghost" href={tableUrl} target="_blank" rel="noreferrer">Open in Supabase</a>}
           <button type="button" className="btn btn-primary" onClick={() => { setNotice(''); setEditing({}); }}>Add job</button>
         </div>
       </div>
@@ -262,7 +289,7 @@ function JobsBoard({ getToken, onError, jobs, sheetUrl, error, notice, setNotice
 
       {editing && (
         <JobEditor
-          getToken={getToken}
+          db={db}
           onAuthError={(err) => { setEditing(null); onError(err); }}
           job={editing}
           departments={departments}
@@ -279,7 +306,7 @@ function JobsBoard({ getToken, onError, jobs, sheetUrl, error, notice, setNotice
   );
 }
 
-function JobEditor({ getToken, onAuthError, job, departments, onClose, onSaved }) {
+function JobEditor({ db, onAuthError, job, departments, onClose, onSaved }) {
   const isNew = !job.id;
   const [form, setForm] = useState(() => ({ ...EMPTY_JOB, postedDate: today(), ...job }));
   const [view, setView] = useState('edit');
@@ -293,11 +320,11 @@ function JobEditor({ getToken, onAuthError, job, departments, onClose, onSaved }
     setSaving(true);
     setError('');
     try {
-      const { job: saved } = await saveJob(await getToken(), { ...form, isNew });
+      const saved = await saveJob(db, form, isNew);
       onSaved(saved, isNew);
     } catch (err) {
       setSaving(false);
-      if (needsNewLogin(err) || (err instanceof SheetError && err.code === 'not_admin')) onAuthError(err);
+      if (needsNewLogin(err) || isAccessError(err)) onAuthError(err);
       else setError(failure(err));
     }
   };

@@ -1,14 +1,12 @@
 /**
- * CAID website: job openings and form emails, running as a Google Apps Script web app.
+ * CAID website: form emails, running as a Google Apps Script web app.
  *
- * Lives inside the "CAID Website" Google Sheet (Extensions > Apps Script). It:
- *   - keeps the job openings on the "Jobs" tab, which the website's Careers page reads;
- *   - lets the website's admin page (/admin) add, edit, close and delete jobs. Admins log in there with
- *     Auth0; each request carries their Auth0 access token, which this script checks with Auth0 and
- *     against the ADMIN_EMAILS script property;
- *   - emails job applications, resume attached, to careers@caid-us.com and logs them on "Applications";
- *   - emails the contact form, "Send a project brief" and "Request my call" to info@caid-us.com
- *     and logs them on "Inquiries".
+ *   - emails job applications, resume attached, to careers@caid-us.com (the job postings themselves are
+ *     in Supabase: see supabase/README.md in the website code);
+ *   - emails the contact form, "Send a project brief" and "Request my call" to info@caid-us.com.
+ *
+ * It needs no Google Sheet. If you do create it from a sheet (Extensions > Apps Script), it also logs
+ * each application and message on that sheet's "Applications" and "Inquiries" tabs.
  *
  * Setup steps are in README.md next to this file.
  */
@@ -19,47 +17,19 @@ const CONFIG = {
   FROM_NAME: 'CAID Website',
   SITE_URL: 'https://caid-us.com',
   TIME_ZONE: 'America/New_York',
-  JOBS_SHEET: 'Jobs',
   APPLICATIONS_SHEET: 'Applications',
   INQUIRIES_SHEET: 'Inquiries',
-  // Resumes are also saved in this Google Drive folder, linked from the Applications tab.
+  // Resumes are also saved in this Google Drive folder, linked from the email.
   SAVE_RESUMES_TO_DRIVE: true,
   RESUME_FOLDER: 'CAID Website - Resumes',
   MAX_RESUME_MB: 10,
-  // The Auth0 tenant the website's /admin page logs in with (same as auth0.domain in src/site.config.js).
-  AUTH0_DOMAIN: 'dev-w0mqgqtou6c6q46z.us.auth0.com',
 };
-
-// Job fields and their column headings on the Jobs tab. Columns may be reordered in the sheet.
-const JOB_COLUMNS = [
-  ['id', 'Job ID'],
-  ['title', 'Title'],
-  ['department', 'Department'],
-  ['location', 'Location'],
-  ['workMode', 'Work Mode'],
-  ['employmentType', 'Employment Type'],
-  ['experience', 'Experience'],
-  ['salaryRange', 'Salary Range'],
-  ['description', 'About the Role'],
-  ['responsibilities', 'Responsibilities'],
-  ['requirements', 'Requirements'],
-  ['niceToHave', 'Nice to Have'],
-  ['benefits', 'Benefits'],
-  ['status', 'Status'],
-  ['postedDate', 'Posted Date'],
-];
-const TEXT_LIMITS = { description: 4000, responsibilities: 4000, requirements: 4000, niceToHave: 4000, benefits: 4000 };
-const WORK_MODES = ['On-site', 'Hybrid', 'Remote'];
-const EMPLOYMENT_TYPES = ['Full time', 'Part time', 'Contract', 'Internship'];
 
 // ---------------------------------------------------------------- web app entry points
 
-function doGet(e) {
-  return handle_(() => {
-    const action = (e && e.parameter && e.parameter.action) || 'jobs';
-    if (action === 'jobs') return { jobs: readJobs_().filter((j) => j.status === 'Open') };
-    throw new UserError_('Unknown request.');
-  });
+/** Opening the Web app URL in a browser shows this, which confirms the deployment works. */
+function doGet() {
+  return handle_(() => ({ service: 'CAID website forms' }));
 }
 
 function doPost(e) {
@@ -71,19 +41,6 @@ function doPost(e) {
       throw new UserError_('The request could not be read.');
     }
     switch (body.action) {
-      case 'adminJobs': requireAdmin_(body.token); return { jobs: readJobs_(), sheetUrl: SpreadsheetApp.getActive().getUrl() };
-      case 'saveJob': {
-        const admin = requireAdmin_(body.token);
-        const job = saveJob_(body.job || {});
-        console.log(admin + ' saved job ' + job.id + ' (' + job.status + ')');
-        return { job: job };
-      }
-      case 'deleteJob': {
-        const admin = requireAdmin_(body.token);
-        deleteJob_(body.id);
-        console.log(admin + ' deleted job ' + body.id);
-        return {};
-      }
       case 'apply': return apply_(body);
       case 'contact': return contact_(body);
       default: throw new UserError_('Unknown request.');
@@ -99,78 +56,29 @@ function handle_(fn) {
     const user = err instanceof UserError_;
     if (!user) console.error(err && err.stack ? err.stack : err);
     out = { ok: false, error: user ? err.message : 'Something went wrong on our side. Please try again in a minute.' };
-    if (user && err.code) out.code = err.code;
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** An error whose message is safe to show on the website. `code` lets the page react (e.g. 'not_admin'). */
-function UserError_(message, code) { this.message = message; this.code = code || ''; }
-
-/**
- * Checks the Auth0 access token sent by the /admin page and returns the admin's email.
- * Auth0's /userinfo endpoint accepts only valid, unexpired tokens issued by this tenant, so asking it is
- * the check. The answer is cached for 5 minutes, because Auth0 limits /userinfo calls per user.
- */
-function requireAdmin_(token) {
-  if (!token || typeof token !== 'string' || token.length > 4000) {
-    throw new UserError_('Please log in again.', 'auth_expired');
-  }
-  const cache = CacheService.getScriptCache();
-  const cacheKey = 'auth0_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token));
-  let email = cache.get(cacheKey);
-  if (!email) {
-    const res = UrlFetchApp.fetch('https://' + CONFIG.AUTH0_DOMAIN + '/userinfo', {
-      headers: { Authorization: 'Bearer ' + token },
-      muteHttpExceptions: true,
-    });
-    const status = res.getResponseCode();
-    if (status === 401 || status === 403) throw new UserError_('Your sign-in has expired. Please log in again.', 'auth_expired');
-    if (status === 429) throw new UserError_('Too many sign-in checks just now. Wait a minute and try again.');
-    if (status !== 200) throw new Error('Auth0 /userinfo answered HTTP ' + status + ': ' + res.getContentText().slice(0, 200));
-    const info = JSON.parse(res.getContentText());
-    if (!info.email) throw new UserError_('Your Auth0 account has no email address, so it cannot be an admin.', 'not_admin');
-    if (info.email_verified !== true) {
-      throw new UserError_('Verify your email address first: open the email Auth0 sent you, then log out and in again.', 'not_admin');
-    }
-    email = String(info.email).toLowerCase();
-    cache.put(cacheKey, email, 300);
-  }
-  if (adminEmails_().indexOf(email) < 0) {
-    throw new UserError_(email + ' is not on the admin list. Ask the site owner to add it to ADMIN_EMAILS in the sheet\'s Apps Script settings.', 'not_admin');
-  }
-  return email;
-}
-
-/** ADMIN_EMAILS script property: comma-separated email addresses allowed to manage jobs. */
-function adminEmails_() {
-  const raw = PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '';
-  return raw.split(/[,;\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
-}
+/** An error whose message is safe to show on the website. */
+function UserError_(message) { this.message = message; }
 
 // ---------------------------------------------------------------- one-time setup
 
-/** Run once from the editor: creates the tabs and starts the admin list with your own email address. */
+/**
+ * Run once from the editor. It asks Google for permission to send email and use Drive, and, when the
+ * script belongs to a sheet, adds the Applications and Inquiries tabs.
+ */
 function setup() {
   const ss = SpreadsheetApp.getActive();
-  const jobs = ensureSheet_(ss, CONFIG.JOBS_SHEET, JOB_COLUMNS.map((c) => c[1]));
-  jobs.getRange('A:Z').setWrap(true).setVerticalAlignment('top');
-  jobs.getRange(2, colIndex_(jobs, 'status'), 500, 1)
-    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Open', 'Closed'], true).build());
-  jobs.getRange(2, colIndex_(jobs, 'workMode'), 500, 1)
-    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(WORK_MODES, true).setAllowInvalid(true).build());
-  jobs.getRange(2, colIndex_(jobs, 'employmentType'), 500, 1)
-    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(EMPLOYMENT_TYPES, true).setAllowInvalid(true).build());
-  jobs.getRange(2, colIndex_(jobs, 'postedDate'), 500, 1).setNumberFormat('yyyy-mm-dd');
-
-  ensureSheet_(ss, CONFIG.APPLICATIONS_SHEET, ['Applied', 'Job ID', 'Role', 'Name', 'Email', 'Phone', 'LinkedIn / portfolio', 'Why this role', 'Resume']);
-  ensureSheet_(ss, CONFIG.INQUIRIES_SHEET, ['Received', 'Type', 'Name', 'Email', 'Company', 'Interest', 'Message']);
-
-  const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('ADMIN_EMAILS')) props.setProperty('ADMIN_EMAILS', Session.getEffectiveUser().getEmail() || '');
-  console.log('Setup done. Admins who can manage jobs at /admin: ' + (props.getProperty('ADMIN_EMAILS') || '(none yet)'));
-  console.log('They log in there with Auth0 using these email addresses (verified). To change the list: '
-    + 'Project Settings > Script properties > ADMIN_EMAILS (comma-separated).');
+  if (ss) {
+    ensureSheet_(ss, CONFIG.APPLICATIONS_SHEET, ['Applied', 'Job ID', 'Role', 'Name', 'Email', 'Phone', 'LinkedIn / portfolio', 'Why this role', 'Resume']);
+    ensureSheet_(ss, CONFIG.INQUIRIES_SHEET, ['Received', 'Type', 'Name', 'Email', 'Company', 'Interest', 'Message']);
+  }
+  if (CONFIG.SAVE_RESUMES_TO_DRIVE) resumeFolder_();
+  console.log('Setup done. Emails go to ' + CONFIG.CAREERS_TO + ' and ' + CONFIG.INFO_TO
+    + '. Remaining today: ' + MailApp.getRemainingDailyQuota() + ' emails.'
+    + (ss ? ' Applications and messages are also logged on this sheet.' : ''));
 }
 
 function ensureSheet_(ss, name, headers) {
@@ -184,121 +92,14 @@ function ensureSheet_(ss, name, headers) {
   return sheet;
 }
 
-// ---------------------------------------------------------------- jobs
-
-function jobsSheet_() {
-  const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.JOBS_SHEET);
-  if (!sheet) throw new UserError_('The Jobs tab is missing. Run setup() in the Apps Script editor.');
-  return sheet;
-}
-
-/** Maps each job field to its column number (1-based), by matching the header row. */
-function headerMap_(sheet) {
-  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-  const byHeading = {};
-  JOB_COLUMNS.forEach(([key, heading]) => { byHeading[norm(heading)] = key; byHeading[norm(key)] = key; });
-  const headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];
-  const map = {};
-  headers.forEach((h, i) => { const key = byHeading[norm(h)]; if (key && !map[key]) map[key] = i + 1; });
-  if (!map.title || !map.id) throw new UserError_('The Jobs tab needs "Job ID" and "Title" columns.');
-  return map;
-}
-
-function colIndex_(sheet, key) {
-  return headerMap_(sheet)[key];
-}
-
-function readJobs_() {
-  const sheet = jobsSheet_();
-  const map = headerMap_(sheet);
-  const last = sheet.getLastRow();
-  if (last < 2) return [];
-  const rows = sheet.getRange(2, 1, last - 1, sheet.getLastColumn()).getValues();
-  const jobs = [];
-  rows.forEach((row) => {
-    const job = {};
-    JOB_COLUMNS.forEach(([key]) => {
-      const v = map[key] ? row[map[key] - 1] : '';
-      job[key] = v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(v).trim();
-    });
-    if (!job.title) return;
-    job.status = /^(closed|no|filled|draft|inactive|on ?hold)$/i.test(job.status) ? 'Closed' : 'Open';
-    jobs.push(job);
-  });
-  // Newest first
-  return jobs.sort((a, b) => String(b.postedDate).localeCompare(String(a.postedDate)));
-}
-
-function saveJob_(input) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+/** Adds a row to a tab of the sheet this script belongs to. Does nothing for a script without a sheet. */
+function logRow_(name, row) {
   try {
-    const sheet = jobsSheet_();
-    const map = headerMap_(sheet);
-    const job = cleanJob_(input);
-    const ids = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, map.id, sheet.getLastRow() - 1, 1).getValues().map((r) => String(r[0]).trim());
-
-    let rowNumber;
-    if (job.id) {
-      const i = ids.indexOf(job.id);
-      if (i >= 0) rowNumber = i + 2;
-      else if (input.isNew === false) throw new UserError_('Job ' + job.id + ' no longer exists. Reload the page.');
-      else if (!/^[A-Za-z0-9._-]{1,40}$/.test(job.id)) throw new UserError_('A Job ID may only use letters, numbers, dots, dashes and underscores.');
-    } else {
-      job.id = nextJobId_(ids);
-    }
-    if (!rowNumber) rowNumber = sheet.getLastRow() + 1;
-
-    const width = sheet.getLastColumn();
-    const row = rowNumber <= sheet.getLastRow() ? sheet.getRange(rowNumber, 1, 1, width).getValues()[0] : new Array(width).fill('');
-    JOB_COLUMNS.forEach(([key]) => {
-      if (!map[key]) return;
-      row[map[key] - 1] = key === 'postedDate' ? toDate_(job.postedDate) : safeCell_(job[key]);
-    });
-    sheet.getRange(rowNumber, 1, 1, width).setValues([row]);
-    if (map.postedDate) sheet.getRange(rowNumber, map.postedDate).setNumberFormat('yyyy-mm-dd');
-    return job;
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function cleanJob_(input) {
-  const job = {};
-  JOB_COLUMNS.forEach(([key]) => {
-    const limit = TEXT_LIMITS[key] || 200;
-    job[key] = String(input[key] == null ? '' : input[key]).replace(/\r\n/g, '\n').trim().slice(0, limit);
-  });
-  if (!job.title) throw new UserError_('Give the job a title.');
-  job.status = job.status === 'Closed' ? 'Closed' : 'Open';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(job.postedDate)) job.postedDate = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  return job;
-}
-
-function nextJobId_(ids) {
-  let max = 0;
-  ids.forEach((id) => { const m = /^CAID-(\d+)$/i.exec(id); if (m) max = Math.max(max, Number(m[1])); });
-  return 'CAID-' + String(max + 1).padStart(3, '0');
-}
-
-function toDate_(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function deleteJob_(id) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    const sheet = jobsSheet_();
-    const map = headerMap_(sheet);
-    if (sheet.getLastRow() < 2) return;
-    const ids = sheet.getRange(2, map.id, sheet.getLastRow() - 1, 1).getValues().map((r) => String(r[0]).trim());
-    const i = ids.indexOf(String(id || '').trim());
-    if (i < 0) throw new UserError_('That job was not found. Reload the page.');
-    sheet.deleteRow(i + 2);
-  } finally {
-    lock.releaseLock();
+    const ss = SpreadsheetApp.getActive();
+    const sheet = ss && ss.getSheetByName(name);
+    if (sheet) sheet.appendRow(row);
+  } catch (err) {
+    console.error('Could not log to ' + name + ': ' + err);
   }
 }
 
@@ -313,8 +114,13 @@ function apply_(b) {
   const profileUrl = opt_(b.profileUrl, 500);
   const coverLetter = opt_(b.coverLetter, 4000);
 
-  const job = readJobs_().find((j) => j.id === String(b.jobId || '') && j.status === 'Open');
-  if (!job) throw new UserError_('This role is no longer open.');
+  // The role, as shown on the Careers page (the postings are in Supabase).
+  const j = b.job || {};
+  const job = {
+    id: opt_(j.id, 40), title: opt_(j.title, 200), department: opt_(j.department, 200),
+    location: opt_(j.location, 200), workMode: opt_(j.workMode, 200), employmentType: opt_(j.employmentType, 200),
+  };
+  if (!job.title) throw new UserError_('Pick the role you are applying for.');
 
   const r = b.resume || {};
   if (!r.data || !r.name) throw new UserError_('Please attach your resume (PDF or Word).');
@@ -329,7 +135,7 @@ function apply_(b) {
   let resumeLink = '';
   if (CONFIG.SAVE_RESUMES_TO_DRIVE) {
     try {
-      const file = resumeFolder_().createFile(resume.copyBlob().setName(job.id + ' - ' + fullName + ' - ' + fileName));
+      const file = resumeFolder_().createFile(resume.copyBlob().setName((job.id || job.title) + ' - ' + fullName + ' - ' + fileName));
       resumeLink = file.getUrl();
     } catch (err) {
       console.error('Could not save resume to Drive: ' + err);
@@ -337,8 +143,7 @@ function apply_(b) {
   }
 
   const now = new Date();
-  const log = SpreadsheetApp.getActive().getSheetByName(CONFIG.APPLICATIONS_SHEET);
-  if (log) log.appendRow([now, job.id, job.title, safeCell_(fullName), email, safeCell_(phone), safeCell_(profileUrl), safeCell_(coverLetter), resumeLink || fileName]);
+  logRow_(CONFIG.APPLICATIONS_SHEET, [now, safeCell_(job.id), safeCell_(job.title), safeCell_(fullName), email, safeCell_(phone), safeCell_(profileUrl), safeCell_(coverLetter), resumeLink || fileName]);
 
   const first = fullName.split(/\s+/)[0];
   const facts = [job.department, job.location, job.workMode, job.employmentType].filter(Boolean).join(' · ');
@@ -359,7 +164,7 @@ function apply_(b) {
     ],
     messageLabel: 'Why this role', message: coverLetter,
     ctaLabel: 'Reply to ' + first, ctaHref: mailto_(email, 'Your application for ' + job.title + ' at CAID'),
-    footer: 'Replying to this email goes straight to the candidate. The application is also on the Applications tab of the CAID Website sheet.',
+    footer: 'Replying to this email goes straight to the candidate.',
   };
   send_(CONFIG.CAREERS_TO, email, fullName, spec, [resume]);
   return { message: 'Application received for ' + job.title };
@@ -421,10 +226,9 @@ function contact_(b) {
   spec.rows.push(['Received', when_(now)]);
   spec.ctaLabel = 'Reply to ' + first;
   spec.ctaHref = mailto_(email, 'Re: ' + spec.subject);
-  spec.footer = 'Replying to this email goes straight to ' + name + '. It is also on the Inquiries tab of the CAID Website sheet.';
+  spec.footer = 'Replying to this email goes straight to ' + name + '.';
 
-  const log = SpreadsheetApp.getActive().getSheetByName(CONFIG.INQUIRIES_SHEET);
-  if (log) log.appendRow([now, type, safeCell_(name), email, safeCell_(company), safeCell_(interest), safeCell_(message)]);
+  logRow_(CONFIG.INQUIRIES_SHEET, [now, type, safeCell_(name), email, safeCell_(company), safeCell_(interest), safeCell_(message)]);
   send_(CONFIG.INFO_TO, email, name, spec, []);
   return { message: 'Message received' };
 }

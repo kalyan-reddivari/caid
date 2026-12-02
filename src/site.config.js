@@ -9,14 +9,20 @@ const SITE = {
   url: (import.meta.env.VITE_SITE_URL || 'https://caid.com').replace(/\/$/, ''),
   email: 'info@caid-us.com',
   careersEmail: 'careers@caid-us.com',
-  // Web app URL of the "CAID Website" Google Sheet script (see google-apps-script/README.md).
-  // It serves the job openings, the /admin page, job applications and the contact forms.
+  // Web app URL of the CAID Website Apps Script (see google-apps-script/README.md), which emails job
+  // applications and the contact forms.
   formsUrl: import.meta.env.VITE_FORMS_URL || '',
+  // Supabase project that stores the job postings (see supabase/README.md). The publishable key is public
+  // by design; row-level security in the database decides who may change jobs. Never put the secret key here.
+  supabase: {
+    url: import.meta.env.VITE_SUPABASE_URL || 'https://uvrjktszjbefsypbomcr.supabase.co',
+    key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_a0wGAtwxMTr-bDMKhGYmug_rGSF0CEo',
+  },
   // Auth0 login for the /admin page only (Single Page Application). These two values are public by design,
   // not secrets. In the Auth0 application settings list:
   //   Allowed Callback URLs: https://caid-us.com/admin, http://localhost:5173/admin
   //   Allowed Logout URLs and Allowed Web Origins: https://caid-us.com, http://localhost:5173
-  // Keep `domain` the same as CONFIG.AUTH0_DOMAIN in google-apps-script/Code.gs.
+  // Supabase trusts this tenant through Third-Party Auth (supabase/README.md).
   auth0: {
     domain: import.meta.env.VITE_AUTH0_DOMAIN || 'dev-w0mqgqtou6c6q46z.us.auth0.com',
     clientId: import.meta.env.VITE_AUTH0_CLIENT_ID || 'jYrvNPcfeMYzIUpFpcsYfjKjkURdolGP',
