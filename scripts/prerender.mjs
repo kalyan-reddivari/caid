@@ -35,7 +35,7 @@ await writeFile(join(dist, '404.html'), page(notFound, render(notFound)).replace
 const today = new Date().toISOString().slice(0, 10);
 const urls = PUBLIC_ROUTES.map((u) => `  <url><loc>${SITE.url}${u === '/' ? '/' : u}</loc><lastmod>${today}</lastmod></url>`).join('\n');
 await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
-await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /portal\nDisallow: /login\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /portal\nDisallow: /login\nDisallow: /admin\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 await rm(ssrDir, { recursive: true, force: true });
 console.log(`wrote sitemap.xml and robots.txt for ${SITE.url}`);

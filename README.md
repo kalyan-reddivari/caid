@@ -8,7 +8,13 @@ It talks to the separate **caid-backend** project (Spring Boot API) over `/api`.
 ## Pages
 
 * **Public site:** Home (with the interactive stack map), Services, Process, How we build, AI adoption, AI Academy,
-  Products, About, Careers (live jobs + apply), Contact, Privacy policy, Terms of use.
+  Products, About (with Our team), Careers (live jobs + apply), Contact, Privacy policy, Terms of use.
+* **Job admin** (`/admin`): log in with Auth0 (the tenant and client ID are in `auth0` in
+  `src/site.config.js`), then add, edit, close and delete job postings. Only emails on the script's
+  ADMIN_EMAILS list get in. Jobs, applications and the contact
+  forms run through the **CAID Website Google Sheet** and its Apps Script, not the portal backend:
+  see [google-apps-script/README.md](google-apps-script/README.md) for the one-time setup, then set
+  `formsUrl` in `src/site.config.js` (or `VITE_FORMS_URL`).
 * **Portal:** Login, Dashboard, My profile, Documents, Payroll and payslips, Projects, Clients,
   Inquiries, Employees, Skills, Job postings and applications. Menu items and buttons show according to the permissions of the user's role (eleven roles; see the backend README). The server enforces the same rules, so hiding something here is only a convenience.
 

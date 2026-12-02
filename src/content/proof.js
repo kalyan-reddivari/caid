@@ -1,75 +1,45 @@
 // Evidence for the public site: case studies, client quotes, client names and the leadership team.
 //
-// Every entry marked `placeholder: true` is an empty slot, not real content. Placeholders show with a
-// "Placeholder" label while you run the site locally (npm run dev) so you can see where real content goes,
-// and are left out of production builds. Replace the text, remove `placeholder: true`, and the entry goes live.
+// A section with no entries is hidden. (An entry marked `placeholder: true` shows only while running the
+// site locally with a "Placeholder" label, and is left out of production builds.)
 // Never publish a client name, logo, quote or number without the client's written permission.
 
 export const SHOW_PLACEHOLDERS = import.meta.env.DEV;
 
 export const live = (items) => items.filter((i) => !i.placeholder || SHOW_PLACEHOLDERS);
 
-export const CASE_STUDIES = [
-  {
-    placeholder: true,
-    client: 'Client or anonymized description, e.g. "A regional distributor, 600 staff"',
-    industry: 'Industry',
-    title: 'One line on what changed for the client',
-    systems: ['System A', 'System B', 'System C'],
-    result: 'Headline number',
-    resultLabel: 'What the number measures, e.g. "less time to close the books"',
-    summary: 'Two sentences: the problem they had, and what CAID built or connected to fix it.',
-  },
-  {
-    placeholder: true,
-    client: 'Client or anonymized description',
-    industry: 'Industry',
-    title: 'One line on what changed for the client',
-    systems: ['System A', 'System B'],
-    result: 'Headline number',
-    resultLabel: 'What the number measures',
-    summary: 'Two sentences: the problem they had, and what CAID built or connected to fix it.',
-  },
-  {
-    placeholder: true,
-    client: 'Client or anonymized description',
-    industry: 'Industry',
-    title: 'One line on what changed for the client',
-    systems: ['System A', 'AI assistant'],
-    result: 'Headline number',
-    resultLabel: 'What the number measures',
-    summary: 'Two sentences: the problem they had, and what CAID built or connected to fix it.',
-  },
-];
+// Case studies ("Selected work"). Empty means the section is hidden. Each entry looks like:
+// {
+//   client: 'A regional distributor, 600 staff',   // or the client's name, with permission
+//   industry: 'Distribution',
+//   title: 'One line on what changed for the client',
+//   systems: ['SAP', 'Salesforce'],
+//   result: '40%',
+//   resultLabel: 'less time to close the books',
+//   summary: 'Two sentences: the problem they had, and what CAID built or connected to fix it.',
+// }
+export const CASE_STUDIES = [];
 
-export const TESTIMONIALS = [
-  {
-    placeholder: true,
-    quote: 'A short, specific quote from a client about working with CAID, approved by them in writing.',
-    name: 'Full name',
-    role: 'Job title, Company',
-  },
-];
+// Client quotes for the home page. Empty means the section is hidden. To show one, add
+// { quote: '…', name: 'Full name', role: 'Job title, Company' } (approved by the client in writing).
+export const TESTIMONIALS = [];
 
 // Client or partner names shown in a single "Trusted by" line under the home page hero.
-export const CLIENTS = [
-  { placeholder: true, name: 'Client one' },
-  { placeholder: true, name: 'Client two' },
-  { placeholder: true, name: 'Client three' },
-  { placeholder: true, name: 'Client four' },
-  { placeholder: true, name: 'Client five' },
-];
+// Empty means the line is hidden. Add entries like { name: 'Company name' }.
+export const CLIENTS = [];
 
 export const TEAM = [
-  { placeholder: true, name: 'Full name', role: 'Founder and CEO', bio: 'One sentence on background and what they lead at CAID.', initials: 'FN' },
-  { placeholder: true, name: 'Full name', role: 'Head of engineering', bio: 'One sentence on background and what they lead at CAID.', initials: 'FN' },
-  { placeholder: true, name: 'Full name', role: 'Head of AI adoption', bio: 'One sentence on background and what they lead at CAID.', initials: 'FN' },
+  // Photos live in public/team/. Edit the bios freely; they show under each name on the About page.
+  { name: 'Kalyan Reddivari', role: 'Founder', photo: '/team/kalyan.jpg', initials: 'KR',
+    bio: "Sets CAID's direction and works with clients on where integration and AI pay off." },
+  { name: 'Sandeep Reddivari', role: 'Co-Founder', photo: '/team/sandeep.jpg', initials: 'SR',
+    bio: "Builds CAID's client partnerships and keeps every engagement focused on outcomes." },
+  { name: 'Sangeetha Gattam', role: 'Chief of Operations', photo: '/team/sangeetha.jpg', initials: 'SG',
+    bio: 'Runs delivery, people and operations so projects ship on time and on budget.' },
 ];
 
-// Short company facts for the About page. Leave a value empty to hide that fact.
+// Short company facts for the About page. Add more as needed, e.g. { label: 'Founded', value: '2019' }.
 export const COMPANY_FACTS = [
   { label: 'Legal entity', value: 'CAID LLC' },
   { label: 'Headquarters', value: 'Atlanta, Georgia' },
-  { label: 'Founded', value: '', placeholder: true },
-  { label: 'Team size', value: '', placeholder: true },
 ];

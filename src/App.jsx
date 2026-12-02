@@ -23,6 +23,8 @@ const Documents = lazy(() => import('./pages/portal/Documents.jsx'));
 const Payroll = lazy(() => import('./pages/portal/Payroll.jsx'));
 const Inquiries = lazy(() => import('./pages/portal/Inquiries.jsx'));
 const PortalLayout = lazy(() => import('./components/PortalLayout.jsx'));
+// Job admin, backed by the CAID Website Google Sheet (google-apps-script/README.md).
+const AdminJobs = lazy(() => import('./pages/admin/AdminJobs.jsx'));
 
 const portal = (element) => <Suspense fallback={<div className="portal-loading">Loading…</div>}>{element}</Suspense>;
 
@@ -59,6 +61,7 @@ export default function App() {
       </Route>
 
       <Route path="login" element={portal(<Login />)} />
+      <Route path="admin" element={portal(<AdminJobs />)} />
 
       <Route path="portal" element={portal(guard(<PortalLayout />))}>
         <Route index element={<Dashboard />} />
