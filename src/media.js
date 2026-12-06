@@ -88,7 +88,13 @@ export const PRODUCT_DEMOS = {
     length: '55 sec',
     caption: 'Orbitward tour: an agent diagnoses an outage and drafts the fix, nothing runs until a person approves, and every workflow lands in a signed mission log.',
   },
-  // dryva: { ... },
+  dryva: {
+    src: '/media/dryva-demo.mp4',
+    poster: '/media/dryva-demo-poster.jpg',
+    ratio: '16 / 9',
+    length: '3 min',
+    caption: 'Dryva demo: a simulated dry run of a workflow, so you can see what it would do before it touches real systems.',
+  },
 };
 
 export const demoFor = (id) => (PRODUCT_DEMOS[id]?.src ? PRODUCT_DEMOS[id] : null);
