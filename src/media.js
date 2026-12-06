@@ -38,17 +38,6 @@ const MEDIA = {
     caption: 'Two companies sign one agreement, an agent opens an incident at its provider, both sides check it, and both keep one signed record.',
   },
 
-  // Products: Agentcraft Studio product demo (about 2 minutes, with sound). Shown with player controls,
-  // in place of the Agentcraft drawing, not as a muted loop.
-  agentcraftDemo: {
-    src: '/media/agentcraft-demo.mp4',
-    webm: '',
-    gif: '',
-    poster: '/media/agentcraft-demo-poster.jpg',
-    ratio: '16 / 10',
-    caption: 'Agentcraft Studio demo: designing, running and testing an agent workflow.',
-  },
-
   // AI Academy: "Inside a lab"
   academyLab: {
     src: '', // e.g. '/media/academy-lab.mp4'
@@ -71,5 +60,24 @@ const MEDIA = {
 };
 
 export default MEDIA;
+
+// Product demo videos (about 2 minutes, with sound), keyed by the product id in src/content/products.js.
+// Each shows with player controls under that product's drawing on the Products page; the drawing stays.
+// To add one: put the MP4 (H.264 + AAC, faststart) and a poster JPG in public/media/ and add an entry here.
+// A product with no entry (or an empty src) shows no video.
+export const PRODUCT_DEMOS = {
+  'agentcraft-studio': {
+    src: '/media/agentcraft-demo.mp4',
+    poster: '/media/agentcraft-demo-poster.jpg',
+    ratio: '16 / 10',
+    length: '2 min',
+    caption: 'Agentcraft Studio demo: designing, running and testing an agent workflow.',
+  },
+  // underwrit: { src: '/media/underwrit-demo.mp4', poster: '/media/underwrit-demo-poster.jpg', ratio: '16 / 9', length: '2 min', caption: '' },
+  // orbitward: { ... },
+  // dryva: { ... },
+};
+
+export const demoFor = (id) => (PRODUCT_DEMOS[id]?.src ? PRODUCT_DEMOS[id] : null);
 
 export const hasMedia = (slot) => !!(slot.src || slot.webm || slot.gif);

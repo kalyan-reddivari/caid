@@ -2384,7 +2384,10 @@ main:focus { outline: none; }
   .trust-table th, .trust-table td { padding: 0; border: 0; width: auto !important; white-space: normal !important; }
 }
 
-/* Products: Agentcraft Studio demo video with player controls (2026-12-05) */
+/* Products: a product's demo video under its drawing (2026-12-05). */
+.product-demo { margin-top: 2.5rem; max-width: 980px; margin-left: auto; margin-right: auto; }
+.product-demo-head { margin-bottom: .9rem; }
+.product-demo-head h3 { font-size: var(--t-lg); margin: .3rem 0 0; }
 .product-demo figure { margin: 0; }
 .product-demo video { display: block; width: 100%; height: auto; border-radius: 16px; background: var(--ink); box-shadow: 0 30px 60px -30px rgba(20, 33, 61, .7); }
 .product-demo figcaption { margin-top: .6rem; }

@@ -5,11 +5,34 @@ import { AgentcraftArt, DryvaArt, OrbitwardArt, ProductsHeroArt, UnderwritArt } 
 import Reveal from '../../components/Reveal.jsx';
 import UnderwritDemo from '../../components/UnderwritDemo.jsx';
 import MediaClip from '../../components/MediaClip.jsx';
-import MEDIA, { hasMedia } from '../../media.js';
+import MEDIA, { demoFor, hasMedia } from '../../media.js';
 import { NodeFieldBackdrop } from '../../components/fx/ThreeScenes.jsx';
 import { PIPELINE, PRODUCTS, countWord } from '../../content/products.js';
 
 const ART = { underwrit: UnderwritArt, orbitward: OrbitwardArt, agentcraft: AgentcraftArt, dryva: DryvaArt };
+
+// A product's demo video, under its drawing. Plays only when the visitor presses play, with sound.
+function ProductDemo({ product, demo }) {
+  return (
+    <div className="wrap">
+      <Reveal className="product-demo">
+        <div className="product-demo-head">
+          <span className="eyebrow">Watch the demo{demo.length ? ` · ${demo.length}` : ''}</span>
+          <h3>{product.name} in action</h3>
+        </div>
+        <figure>
+          <video controls playsInline preload="metadata" poster={demo.poster || undefined}
+            style={{ aspectRatio: demo.ratio || '16 / 9' }} data-track={`product-demo:${product.id}`}>
+            {demo.webm && <source src={demo.webm} type="video/webm" />}
+            <source src={demo.src} type="video/mp4" />
+            <a href={demo.src}>Download the {product.name} demo video</a>
+          </video>
+          {demo.caption && <figcaption className="small muted">{demo.caption}</figcaption>}
+        </figure>
+      </Reveal>
+    </div>
+  );
+}
 
 export default function Products() {
   return (
@@ -117,24 +140,11 @@ export default function Products() {
               </Reveal>
             </div>
 
-            {p.id === 'agentcraft-studio' && hasMedia(MEDIA.agentcraftDemo) ? (
-              <Reveal className="showcase-art product-demo" delay={120}>
-                <figure>
-                  <video controls playsInline preload="metadata" poster={MEDIA.agentcraftDemo.poster || undefined}
-                    style={{ aspectRatio: MEDIA.agentcraftDemo.ratio }} data-track="product-demo:agentcraft-studio">
-                    {MEDIA.agentcraftDemo.webm && <source src={MEDIA.agentcraftDemo.webm} type="video/webm" />}
-                    <source src={MEDIA.agentcraftDemo.src} type="video/mp4" />
-                    <a href={MEDIA.agentcraftDemo.src}>Download the Agentcraft Studio demo video</a>
-                  </video>
-                  <figcaption className="small muted">{MEDIA.agentcraftDemo.caption}</figcaption>
-                </figure>
-              </Reveal>
-            ) : (
-              <Reveal className="showcase-art art-dark" delay={120}>
-                {(() => { const Art = ART[p.art]; return Art ? <Art /> : null; })()}
-              </Reveal>
-            )}
+            <Reveal className="showcase-art art-dark" delay={120}>
+              {(() => { const Art = ART[p.art]; return Art ? <Art /> : null; })()}
+            </Reveal>
           </div>
+          {demoFor(p.id) && <ProductDemo product={p} demo={demoFor(p.id)} />}
         </section>
         {p.id === 'underwrit' && (
           <section className="section section-ink uw-demo-section" id="try-underwrit">
