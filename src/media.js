@@ -38,6 +38,17 @@ const MEDIA = {
     caption: 'Two companies sign one agreement, an agent opens an incident at its provider, both sides check it, and both keep one signed record.',
   },
 
+  // Products: Agentcraft Studio product demo (about 2 minutes, with sound). Shown with player controls,
+  // in place of the Agentcraft drawing, not as a muted loop.
+  agentcraftDemo: {
+    src: '/media/agentcraft-demo.mp4',
+    webm: '',
+    gif: '',
+    poster: '/media/agentcraft-demo-poster.jpg',
+    ratio: '16 / 9',
+    caption: 'Agentcraft Studio demo: designing, running and testing an agent workflow.',
+  },
+
   // AI Academy: "Inside a lab"
   academyLab: {
     src: '', // e.g. '/media/academy-lab.mp4'

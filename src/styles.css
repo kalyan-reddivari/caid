@@ -2383,3 +2383,8 @@ main:focus { outline: none; }
   .trust-table tr { display: grid; gap: .35rem; padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
   .trust-table th, .trust-table td { padding: 0; border: 0; width: auto !important; white-space: normal !important; }
 }
+
+/* Products: Agentcraft Studio demo video with player controls (2026-12-05) */
+.product-demo figure { margin: 0; }
+.product-demo video { display: block; width: 100%; height: auto; border-radius: 16px; background: var(--ink); box-shadow: 0 30px 60px -30px rgba(20, 33, 61, .7); }
+.product-demo figcaption { margin-top: .6rem; }

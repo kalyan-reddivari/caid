@@ -117,9 +117,23 @@ export default function Products() {
               </Reveal>
             </div>
 
-            <Reveal className="showcase-art art-dark" delay={120}>
-              {(() => { const Art = ART[p.art]; return Art ? <Art /> : null; })()}
-            </Reveal>
+            {p.id === 'agentcraft-studio' && hasMedia(MEDIA.agentcraftDemo) ? (
+              <Reveal className="showcase-art product-demo" delay={120}>
+                <figure>
+                  <video controls playsInline preload="metadata" poster={MEDIA.agentcraftDemo.poster || undefined}
+                    style={{ aspectRatio: MEDIA.agentcraftDemo.ratio }} data-track="product-demo:agentcraft-studio">
+                    {MEDIA.agentcraftDemo.webm && <source src={MEDIA.agentcraftDemo.webm} type="video/webm" />}
+                    <source src={MEDIA.agentcraftDemo.src} type="video/mp4" />
+                    <a href={MEDIA.agentcraftDemo.src}>Download the Agentcraft Studio demo video</a>
+                  </video>
+                  <figcaption className="small muted">{MEDIA.agentcraftDemo.caption}</figcaption>
+                </figure>
+              </Reveal>
+            ) : (
+              <Reveal className="showcase-art art-dark" delay={120}>
+                {(() => { const Art = ART[p.art]; return Art ? <Art /> : null; })()}
+              </Reveal>
+            )}
           </div>
         </section>
         {p.id === 'underwrit' && (
