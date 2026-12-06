@@ -45,7 +45,7 @@ const MEDIA = {
     webm: '',
     gif: '',
     poster: '/media/agentcraft-demo-poster.jpg',
-    ratio: '16 / 9',
+    ratio: '16 / 10',
     caption: 'Agentcraft Studio demo: designing, running and testing an agent workflow.',
   },
 
