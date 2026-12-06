@@ -123,7 +123,7 @@ export function organizationJsonLd() {
     description: ROUTE_META['/'].description,
     address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressRegion: SITE.regionCode, addressCountry: SITE.country },
     areaServed: 'US',
-    knowsAbout: ['Systems integration', 'Custom software development', 'AI adoption', 'ERP integration', 'CRM integration', 'Cloud and DevOps'],
+    knowsAbout: ['Systems integration', 'Custom software development', 'AI agents', 'AI governance', 'AI adoption', 'Platform engineering', 'ERP integration', 'CRM integration', 'Cloud and DevOps'],
   };
   if (SITE.phone) org.telephone = SITE.phone;
   const sameAs = Object.values(SITE.social).filter(Boolean);
@@ -163,7 +163,8 @@ export function headTags(path, extraJsonLd = []) {
     `<meta name="twitter:description" content="${escapeAttr(m.description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
   ];
-  const ld = m.path === '/' ? [organizationJsonLd(), ...extraJsonLd] : extraJsonLd;
+  // The organization on every page, so search engines connect each page to CAID.
+  const ld = m.path === '/404' ? [] : [organizationJsonLd(), ...extraJsonLd];
   ld.forEach((obj) => tags.push(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`));
   return tags.join('\n    ');
 }

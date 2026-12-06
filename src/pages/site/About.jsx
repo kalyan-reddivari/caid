@@ -101,7 +101,7 @@ function LeadershipSection() {
           <div>
             {team.length > 0 && <span className="eyebrow">Our team</span>}
             <h2>{team.length ? 'The people you will work with' : 'CAID at a glance'}</h2>
-            <p className="muted">Senior people lead every engagement, from the first call to handover.</p>
+            <p className="muted">The founder leads every engagement, from the first call to handover.</p>
           </div>
           <CallButton className="btn btn-ghost" from="about-team">Talk to one of us</CallButton>
         </Reveal>
@@ -116,6 +116,7 @@ function LeadershipSection() {
                 <h3>{p.name}</h3>
                 <span className="team-role">{p.role}</span>
                 <p>{p.bio}</p>
+                {p.linkedin && <a className="small" href={p.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span className="sr-only"> profile of {p.name} (opens in a new tab)</span></a>}
               </Reveal>
             ))}
           </div>

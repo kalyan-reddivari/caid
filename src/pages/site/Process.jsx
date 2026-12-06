@@ -335,7 +335,7 @@ export default function Process() {
           <Reveal className="section-head">
             <div>
               <h2>What a typical first release looks like</h2>
-              <p className="muted">An example plan for a first release of about twelve weeks. Your plan is set during discovery.</p>
+              <p className="muted">An example first release: about ten weeks from kickoff to go-live (fourteen from the first conversation), then two weeks of hypercare. Your plan is set during discovery.</p>
             </div>
           </Reveal>
           <Reveal><PlanGantt /></Reveal>

@@ -11,7 +11,7 @@ const PROOF = [
   { title: 'Checks against the request', text: 'What the user asked for is recorded before the agent reads anything, so text planted in a record cannot widen the task.' },
   { title: 'Blocks changed tools', text: 'Tool definitions are pinned. A changed description, a common way to mislead agents, waits for an admin to approve it.' },
   { title: 'Signs every write', text: 'A receipt links the request, the values, the policy and the approver, signed so auditors can verify it without trusting us.' },
-  { title: 'Tested against attacks', text: 'A red-team suite of 19 attack types runs on every change, from tool poisoning to replayed approvals. All 19 are blocked today.' },
+  { title: 'Tested against attacks', text: 'A red-team suite of 19 attack types, from tool poisoning to replayed approvals, runs on every change in our own test pipeline. In that suite, all 19 were blocked as of December 2026.' },
 ];
 
 // Which roadmap week today falls in (0 = the week of 2 November 2026), kept inside the chart.
@@ -50,8 +50,8 @@ function Roadmap() {
         ))}
       </div>
       <div className="roadmap-legend">
-        <span>Available now: {PRODUCTS.map((p) => `${p.name} (${p.short})`).join(', ')}.</span>
-        <span>Every product reaches general availability (GA) within the next three months. Dates are targets, shaped by design partners.</span>
+        <span>Available or in pilots now: {PRODUCTS.map((p) => `${p.name} (${p.short})`).join(', ')}.</span>
+        <span>Dates are targets, not commitments, and move with what design partners need. Last updated 5 December 2026.</span>
       </div>
     </Reveal>
   );
@@ -178,7 +178,7 @@ export default function Platform() {
       <section className="cta-band">
         <div className="wrap">
           <h2>Running agents on Salesforce, ServiceNow, Workday or SAP? Help shape what ships first.</h2>
-          <Link className="btn" to="/contact?interest=Products#book" data-track="platform:design-partner">Become a design partner</Link>
+          <Link className="btn" to="/contact?interest=Products&topic=partner&product=the%20CAID%20stack#book" data-track="platform:design-partner">Become a design partner</Link>
         </div>
       </section>
     </>

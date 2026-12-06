@@ -59,7 +59,7 @@ const GUARDRAILS = [
   { icon: 'lock', title: 'Your data stays yours', text: 'Enterprise AI tools with no training on client data. Sensitive work runs inside your own cloud tenancy.' },
   { icon: 'shield', title: 'Approved tools only', text: 'A reviewed list of models and assistants per client, with logging and access controls.' },
   { icon: 'flask', title: 'Evaluated, not assumed', text: 'AI features ship with evaluation sets, quality thresholds and monitoring in production.' },
-  { icon: 'code', title: 'Clean, owned code', text: 'Security, dependency and licence scans on every change. You own all code and specs outright.' },
+  { icon: 'code', title: 'Clean, owned code', text: 'Security, dependency and licence scans on every change. The custom code and specs we write for you are yours; third-party components keep their own licences.' },
   { icon: 'layers', title: 'Fully documented', text: 'Specs, decisions and runbooks are part of the delivery, so your team can carry it forward.' },
 ];
 

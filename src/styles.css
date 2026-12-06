@@ -863,7 +863,7 @@ dl.details dd { margin: 0; }
 .academy-band h2 { font-size: var(--t-lg); margin-bottom: .3rem; }
 .academy-band p { margin: 0; color: var(--ink-soft); }
 
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .stack-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .process { grid-template-columns: repeat(2, 1fr); }
 }
@@ -905,9 +905,9 @@ dl.details dd { margin: 0; }
   .tl.caret::after { animation: none; }
 }
 
-/* The public nav has nine links, so it folds into the menu before the portal does. */
+/* The public nav folds into the menu below 900px (was 1100px; five groups now fit on small laptops and iPads in landscape). */
 .site-nav a { white-space: nowrap; }
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .menu-toggle { display: inline-block; }
   .site-nav {
     display: none; position: absolute; top: 68px; left: 0; right: 0;
@@ -1298,7 +1298,7 @@ main:focus { outline: none; }
 .legal-body ul { padding-left: 1.2rem; display: grid; gap: .4rem; margin: 0 0 1em; }
 .portal-loading { padding: 3rem; text-align: center; color: var(--ink-soft); }
 
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .site-nav { gap: 1rem; }
   .stack-map { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .stack-ideas { grid-column: 1 / -1; }
@@ -1931,7 +1931,7 @@ main:focus { outline: none; }
 }
 
 /* Responsive */
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .academy-ways { grid-template-columns: 1fr 1fr; }
   .steps.five { grid-template-columns: repeat(3, 1fr); }
 }
@@ -2321,3 +2321,46 @@ main:focus { outline: none; }
 .video-split { margin: 2.5rem 0 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 2rem; align-items: center; }
 .video-split h3 { font-size: var(--t-lg); margin: .3rem 0 .5rem; }
 @media (max-width: 900px) { .video-split { grid-template-columns: 1fr; } }
+
+/* Home product strip: the whole card is a link to the product (2026-12-05 review). */
+.home-stack-step { position: relative; transition: border-color .2s ease, box-shadow .2s ease; }
+.home-stack-step h3 a { color: inherit; text-decoration: none; }
+.stretched-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.home-stack-step:hover, .home-stack-step:focus-within { border-color: var(--teal); box-shadow: 0 16px 30px -26px rgba(20, 33, 61, .55); }
+.home-stack-step:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* Services: engineering services without AI (2026-12-05 review). */
+.section-tight { padding-top: 3rem; padding-bottom: 3rem; }
+.core-services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.core-service { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem; }
+.core-service h3 { margin: .8rem 0 .35rem; font-size: var(--t-base); }
+.core-service p { margin: 0; font-size: .95rem; }
+@media (max-width: 960px) { .core-services { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .core-services { grid-template-columns: 1fr; } }
+
+/* Phones (2026-12-05 review): keep the globe below the hero buttons instead of drifting behind the headline,
+   and give every button and menu link a comfortable tap target. */
+@media (max-width: 600px) {
+  .hero-globe { animation: none !important; translate: none; position: relative; top: auto; right: auto; width: 100%;
+    aspect-ratio: 1 / 0.72; max-height: 280px; margin: .25rem 0 0; opacity: 1; -webkit-mask-image: none; mask-image: none; z-index: 0; }
+  .hero.hero-map .hero-copy { position: relative; z-index: 1; }
+  .btn { min-height: 44px; }
+  .site-nav a, .nav-group-btn { min-height: 44px; }
+  .chip-btn, .stack-map button { min-height: 36px; }
+}
+.uw-next { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
+.stack-idea { display: flex; gap: .55rem; align-items: flex-start; cursor: pointer; }
+.stack-idea input { margin-top: .3rem; accent-color: var(--teal); }
+.stack-count { font-weight: 600; }
+.stack-ideas ol { list-style: none; padding-left: 0; }
+.table-scroll { overflow-x: auto; }
+.product-chooser { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .95rem; }
+.product-chooser th, .product-chooser td { text-align: left; padding: .8rem .9rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.product-chooser thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); font-weight: 600; }
+.product-chooser tbody th a { color: var(--ink); font-weight: 700; }
+@media (max-width: 600px) {
+  .product-chooser thead { display: none; }
+  .product-chooser tr { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+  .product-chooser th, .product-chooser td { border: 0; padding: 0; }
+  .product-chooser td:first-child { grid-column: 1 / -1; order: 2; color: var(--ink-soft); }
+}

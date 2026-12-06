@@ -242,7 +242,7 @@ export function AgentcraftArt() {
       ))}
       <g className="blink" style={{ '--d': '1s' }}>
         <rect x="390" y="320" width="100" height="24" rx="12" fill="var(--teal)" />
-        <text x="440" y="336" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff" style={FONT}>Free · open source</text>
+        <text x="440" y="336" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff" style={FONT}>Free · private preview</text>
       </g>
     </svg>
   );

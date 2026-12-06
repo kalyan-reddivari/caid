@@ -5,32 +5,36 @@ import { usePageMeta } from '../seo.js';
 import CallButton from './CallButton.jsx';
 import Wordmark from './Wordmark.jsx';
 
-// Six top-level items. Groups open as a menu on wide screens and list their links inline on phones.
+// Top-level items. Groups open as a menu on wide screens and list their links inline on phones.
+// Order follows a buyer's questions: what you do, how you deliver, what you sell, what to read, who you are.
 const NAV = [
   { to: '/services', label: 'Services' },
-  { to: '/process', label: 'Process' },
   {
-    label: 'AI',
+    label: 'How we deliver',
     items: [
+      { to: '/process', label: 'Process', note: 'Stages, timelines and ways to work with us' },
       { to: '/ai-engineering', label: 'How we build', note: 'AI in every phase, people at every gate' },
       { to: '/ai-adoption', label: 'AI adoption', note: 'From readiness assessment to production' },
     ],
   },
   {
-    label: 'Academy',
+    label: 'Products',
     items: [
-      { to: '/ai-academy', label: 'Overview', note: 'Learn, build and certify', end: true },
-      { to: '/ai-academy/paths', label: 'Learning paths', note: 'Role-based, beginner to advanced' },
-      { to: '/ai-academy/certifications', label: 'Certifications', note: 'Exams, tiers and badges' },
-      { to: '/ai-academy/resources', label: 'Resources', note: 'Courses, labs, guides and exam prep' },
+      { to: '/products#underwrit', label: 'Underwrit', note: 'Approve and prove agent actions' },
+      { to: '/products#orbitward', label: 'Orbitward', note: 'Platform engineering with agents' },
+      { to: '/products#agentcraft-studio', label: 'Agentcraft Studio', note: 'Design agent workflows, free' },
+      { to: '/products#dryva', label: 'Dryva', note: 'Rehearse workflow failures' },
+      { to: '/products#next', label: 'Roadmap', note: 'Products in development' },
+      { to: '/platform', label: 'How the stack works', note: 'One request, step by step' },
     ],
   },
   {
-    label: 'Products',
+    label: 'Resources',
     items: [
-      { to: '/products', label: 'All products', note: 'Live, free and in development' },
-      { to: '/products#tradewire', label: 'Tradewire', note: 'Agents that work across company lines' },
-      { to: '/platform', label: 'How the stack works', note: 'One request, step by step' },
+      { to: '/integrations', label: 'Integration guides', note: 'SAP, Salesforce, Workday and more' },
+      { to: '/ai-academy', label: 'Academy', note: 'Free learning paths and certifications', end: true },
+      { to: '/ai-academy/certifications', label: 'Certifications', note: 'Exams, tiers and badges' },
+      { to: '/ai-academy/verify', label: 'Verify a credential', note: 'Check a CAID certification' },
     ],
   },
   {
@@ -46,8 +50,8 @@ const NAV = [
 function NavGroup({ group, pathname }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const id = `nav-${group.label.toLowerCase()}`;
-  const current = group.items.some((i) => pathname.startsWith(i.to));
+  const id = `nav-${group.label.toLowerCase().replace(/\s+/g, '-')}`;
+  const current = group.items.some((i) => pathname.startsWith(i.to.split('#')[0]));
 
   useEffect(() => {
     if (!open) return undefined;
@@ -127,6 +131,19 @@ export default function SiteLayout() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Hide the phone call bar while a form is on screen, so it never covers the fields or the submit button.
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      setFormInView(seen.size > 0);
+    });
+    const t = setTimeout(() => document.querySelectorAll('main form').forEach((f) => io.observe(f)), 600);
+    return () => { clearTimeout(t); io.disconnect(); setFormInView(false); };
+  }, [pathname]);
+
   return (
     <div className="site">
       <a className="skip-link" href="#main">Skip to content</a>
@@ -155,7 +172,7 @@ export default function SiteLayout() {
       </main>
 
       {!onContact && !open && (
-        <aside className={`sticky-cta${scrolled ? ' shown' : ''}`} aria-label="Get in touch">
+        <aside className={`sticky-cta${scrolled && !formInView ? ' shown' : ''}`} aria-label="Get in touch">
           <CallButton className="btn btn-primary" from="sticky-mobile">Book a free call</CallButton>
           <Link className="btn btn-ghost" to="/process#brief" data-track="brief:sticky-mobile">Project brief</Link>
         </aside>
@@ -171,16 +188,16 @@ export default function SiteLayout() {
           <div>
             <h2 className="footer-h">What we do</h2>
             <Link to="/services">Services</Link>
-            <Link to="/integrations">Integration guides</Link>
             <Link to="/process">Process</Link>
             <Link to="/products">Products</Link>
             <Link to="/platform">How the stack works</Link>
           </div>
           <div>
-            <h2 className="footer-h">AI</h2>
+            <h2 className="footer-h">Resources</h2>
             <Link to="/ai-engineering">How we build</Link>
             <Link to="/ai-adoption">AI adoption</Link>
             <Link to="/ai-academy">Academy</Link>
+            <Link to="/integrations">Integration guides</Link>
             <Link to="/ai-academy/certifications">Certifications</Link>
             <Link to="/ai-academy/verify">Verify a credential</Link>
           </div>
@@ -195,6 +212,8 @@ export default function SiteLayout() {
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             {SITE.phone && <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>}
             <span>{SITE.city}, {SITE.region}</span>
+            {SITE.social.linkedin && <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
+            {SITE.social.github && <a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
           </div>
           <div className="legal">
             <span>© {new Date().getFullYear()} {SITE.legalName}. All rights reserved.</span>

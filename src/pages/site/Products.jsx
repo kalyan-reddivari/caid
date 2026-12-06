@@ -21,7 +21,7 @@ export default function Products() {
             <span className="eyebrow">Products</span>
             <h1>Software we build and run ourselves</h1>
             <p>
-              Four products you can use today: Underwrit approves and proves agent actions, Orbitward gives platform
+              Four products you can start with now: Underwrit approves and proves agent actions, Orbitward gives platform
               teams agents within guardrails, Agentcraft Studio designs agent workflows for free, and Dryva rehearses
               them against failures. {countWord(PIPELINE.length).replace(/^./, (c) => c.toUpperCase())} more, built on one shared platform, are in development.
             </p>
@@ -34,6 +34,31 @@ export default function Products() {
             </div>
           </div>
           <div className="hero-art art-dark"><ProductsHeroArt /></div>
+        </div>
+      </section>
+
+      <section className="section section-tight" aria-labelledby="chooser-h">
+        <div className="wrap">
+          <h2 id="chooser-h">Pick by the job</h2>
+          <div className="table-scroll">
+            <table className="product-chooser">
+              <thead><tr><th scope="col">The job</th><th scope="col">Product</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                {PRODUCTS.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.job}</td>
+                    <th scope="row"><a href={`#${p.id}`}>{p.name}</a></th>
+                    <td><span className="pill info">{p.status}</span></td>
+                  </tr>
+                ))}
+                <tr>
+                  <td>Connect agents to SAP, Salesforce and Workday; retrieval; release tests; incidents; predictions; partner agents</td>
+                  <th scope="row"><a href="#next">Six more products</a></th>
+                  <td><span className="pill">In development</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -79,12 +104,12 @@ export default function Products() {
                     <a className="btn btn-primary" href={p.url} target="_blank" rel="noopener noreferrer" data-track={`product-site:${p.id}`}>
                       {p.cta} <span aria-hidden="true">↗</span><span className="sr-only">(opens {p.url.replace('https://', '')} in a new tab)</span>
                     </a>
-                    <Link className="btn btn-ghost" to={`/contact?interest=Products#book`} data-track={`product-talk:${p.id}`}>
+                    <Link className="btn btn-ghost" to={`/contact?interest=Products&product=${encodeURIComponent(p.name)}#book`} data-track={`product-talk:${p.id}`}>
                       Talk to us about {p.name}
                     </Link>
                   </>
                 ) : (
-                  <Link className="btn btn-primary" to={`/contact?interest=Products#book`} data-track={`product-talk:${p.id}`}>
+                  <Link className="btn btn-primary" to={`/contact?interest=Products&product=${encodeURIComponent(p.name)}#book`} data-track={`product-talk:${p.id}`}>
                     {p.cta}
                   </Link>
                 )}
@@ -138,8 +163,8 @@ export default function Products() {
                 <h4 className="pipeline-built">Working in our lab today</h4>
                 <ul className="pipeline-list">{p.built.map((b) => <li key={b}>{b}</li>)}</ul>
                 <div className="chips">{p.buyers.map((b) => <span className="chip" key={b}>{b}</span>)}</div>
-                <span className="small muted">Target for general availability: {p.ga}</span>
-                <Link to="/contact?interest=Products#book" data-track={`product-partner:${p.id}`}>Become a design partner →</Link>
+                <span className="small muted">Target date (not a commitment): {p.ga}</span>
+                <Link to={`/contact?interest=Products&product=${encodeURIComponent(p.name)}&topic=partner#book`} data-track={`product-partner:${p.id}`}>Become a design partner →</Link>
               </Reveal>
             ))}
           </div>
@@ -149,7 +174,7 @@ export default function Products() {
                 <span className="eyebrow">Tradewire in 18 seconds</span>
                 <h3>Agents that work across company lines</h3>
                 <p className="muted">Two companies sign one agreement. When one company&apos;s agent asks the other for work, the broker and the receiving company each check it, and both keep the same signed record.</p>
-                <Link to="/contact?interest=Products#book" data-track="product-partner:tradewire-video">Become a Tradewire design partner →</Link>
+                <Link to="/contact?interest=Products&product=Tradewire&topic=partner#book" data-track="product-partner:tradewire-video">Become a Tradewire design partner →</Link>
               </div>
               <MediaClip {...MEDIA.tradewireFlow} alt="Animation: Acme and Northwind sign an agreement, Acme's agent opens an incident at Northwind through Tradewire, and both keep one signed record" />
             </Reveal>

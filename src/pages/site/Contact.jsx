@@ -21,6 +21,10 @@ export default function Contact() {
   useEffect(() => {
     const wanted = params.get('interest');
     if (wanted && INTERESTS.includes(wanted)) setForm((f) => ({ ...f, interest: wanted }));
+    // ?product=Underwrit (from a product's button) keeps the product the visitor chose, so they don't retype it.
+    const product = (params.get('product') || '').replace(/[^\w .·-]/g, '').slice(0, 60);
+    const why = params.get('topic') === 'partner' ? 'becoming a design partner for' : 'learning more about';
+    if (product) setForm((f) => ({ ...f, interest: 'Products', message: f.message || `I'm interested in ${why} ${product}. ` }));
   }, [params]);
 
   const wantsCall = form.interest === 'Discovery call';

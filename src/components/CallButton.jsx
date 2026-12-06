@@ -13,5 +13,7 @@ export default function CallButton({ className = 'btn btn-primary', from = 'page
       </a>
     );
   }
-  return <Link className={className} to={CALL_PATH} data-track={`book-call:${from}`}>{children}</Link>;
+  // With no scheduling page, the visitor sends a request and we reply with times, so say "Request", not "Book".
+  const label = typeof children === 'string' ? children.replace(/^Book\b/, 'Request') : children;
+  return <Link className={className} to={CALL_PATH} data-track={`book-call:${from}`}>{label}</Link>;
 }
