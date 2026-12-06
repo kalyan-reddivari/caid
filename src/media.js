@@ -73,20 +73,20 @@ export const PRODUCT_DEMOS = {
     length: '2 min',
     caption: 'Agentcraft Studio demo: designing, running and testing an agent workflow.',
   },
-  // Short tours cut from the CAID overview video (Dec 2026). Swap in full 2–3 min demos when ready.
+  // Narrated product demos (Dec 2026).
   underwrit: {
     src: '/media/underwrit-demo.mp4',
     poster: '/media/underwrit-demo-poster.jpg',
     ratio: '16 / 9',
-    length: '45 sec',
-    caption: 'Underwrit tour: a risky agent action held for two approvers, policy per environment, and an evidence pack that verifies offline.',
+    length: '3 min',
+    caption: 'Narrated Underwrit walkthrough: policy checks on every agent action, approvals that bind to exact values, and evidence that verifies offline.',
   },
   orbitward: {
     src: '/media/orbitward-demo.mp4',
     poster: '/media/orbitward-demo-poster.jpg',
     ratio: '16 / 9',
-    length: '55 sec',
-    caption: 'Orbitward tour: an agent diagnoses an outage and drafts the fix, nothing runs until a person approves, and every workflow lands in a signed mission log.',
+    length: '2.5 min',
+    caption: 'Narrated Orbitward walkthrough: agents that propose, people who approve, and a signed record of every workflow.',
   },
   dryva: {
     src: '/media/dryva-demo.mp4',
