@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import DotTerrain from '../../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../../components/fx/SurfaceField.jsx';
 import Reveal from '../../../components/Reveal.jsx';
 import { CERT_FAQ, CERT_STEPS, certById, CERTS, pathById, resourcesFor, ROADMAPS, studyWeeks, TIERS } from '../../../content/academy.js';
 import Credential from './Credential.jsx';
@@ -83,7 +83,7 @@ export default function Certifications() {
   return (
     <>
       <section className="page-hero academy-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <span className="eyebrow">Certifications</span>
           <h1>Credentials that prove the work, not the reading</h1>

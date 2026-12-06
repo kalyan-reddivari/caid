@@ -5,9 +5,9 @@ import CallButton from '../../components/CallButton.jsx';
 import NextSteps from '../../components/NextSteps.jsx';
 import SITE, { hasBooking } from '../../site.config.js';
 import { track, trackStart } from '../../utils/track.js';
-import DotTerrain from '../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../components/fx/SurfaceField.jsx';
 
-const INTERESTS = ['Discovery call', 'Custom applications', 'Systems integration', 'New project brief', 'AI-native delivery', 'AI adoption', 'Product development', 'Products', 'Academy and certification', 'Something else'];
+const INTERESTS = ['Discovery call', 'Custom applications', 'Systems integration', 'New project brief', 'AI-native delivery', 'AI adoption', 'Product development', 'Products', 'Security review', 'Academy and certification', 'Something else'];
 const EMPTY = { name: '', email: '', company: '', interest: INTERESTS[0], message: '' };
 const onStart = trackStart('contact');
 
@@ -21,6 +21,10 @@ export default function Contact() {
   useEffect(() => {
     const wanted = params.get('interest');
     if (wanted && INTERESTS.includes(wanted)) setForm((f) => ({ ...f, interest: wanted }));
+    // ?product=Underwrit (from a product's button) keeps the product the visitor chose, so they don't retype it.
+    const product = (params.get('product') || '').replace(/[^\w .·-]/g, '').slice(0, 60);
+    const why = params.get('topic') === 'partner' ? 'becoming a design partner for' : 'learning more about';
+    if (product) setForm((f) => ({ ...f, interest: 'Products', message: f.message || `I'm interested in ${why} ${product}. ` }));
   }, [params]);
 
   const wantsCall = form.interest === 'Discovery call';
@@ -40,7 +44,7 @@ export default function Contact() {
   return (
     <>
       <section className="page-hero contact-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <span className="eyebrow">Contact</span>
           <h1>Talk to a senior consultant</h1>

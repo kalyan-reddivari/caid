@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import DotTerrain from './DotTerrain.jsx';
+import SurfaceField from './SurfaceField.jsx';
 import NetworkGlobe from './NetworkGlobe.jsx';
 
-// WebGL (three.js) versions of the hero globe and the page-hero backdrop. The prerendered page and
+// WebGL (three.js) version of the hero globe. The prerendered page and
 // visitors without WebGL, with reduced motion, or on small screens keep the Canvas 2D drawings; three.js
 // loads on demand in the browser, so it never weighs on pages that do not use it.
 
@@ -41,7 +41,6 @@ function useThreeScene(load, minWidth) {
 }
 
 const loadGlobe = () => import('./three/GlobeScene.js').then((m) => m.mountGlobe);
-const loadField = () => import('./three/NodeFieldScene.js').then((m) => m.mountNodeField);
 
 export function GlobeHero() {
   const [ref, state] = useThreeScene(loadGlobe, 760);
@@ -53,11 +52,12 @@ export function GlobeHero() {
   );
 }
 
+// Page-hero backdrop on Services and Products: the same calm wireframe surface as the other
+// inner pages (the earlier drifting node field was replaced in Dec 2026 as too busy).
 export function NodeFieldBackdrop() {
-  const [ref, state] = useThreeScene(loadField, 900);
   return (
-    <div ref={ref} className={`node-field is-${state}`} aria-hidden="true">
-      {state !== 'ready' && <DotTerrain />}
+    <div className="node-field" aria-hidden="true">
+      <SurfaceField />
     </div>
   );
 }

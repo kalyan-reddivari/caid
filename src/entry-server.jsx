@@ -5,6 +5,7 @@ import { StaticRouter } from 'react-router-dom/server';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { FAQ } from './pages/site/Process.jsx';
+import { FAQ as SERVICES_FAQ } from './pages/site/Services.jsx';
 import { faqJsonLd, headTags, PUBLIC_ROUTES } from './seo.js';
 import SITE from './site.config.js';
 
@@ -21,5 +22,6 @@ export function render(url) {
 }
 
 export function head(url) {
-  return headTags(url, url === '/process' ? [faqJsonLd(FAQ)] : []);
+  const extra = { '/process': [faqJsonLd(FAQ)], '/services': [faqJsonLd(SERVICES_FAQ)] };
+  return headTags(url, extra[url] || []);
 }

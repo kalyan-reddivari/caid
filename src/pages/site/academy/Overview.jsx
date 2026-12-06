@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AcademyArt } from '../../../components/AIGraphics.jsx';
 import { IconTile } from '../../../components/Icons.jsx';
-import DotTerrain from '../../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../../components/fx/SurfaceField.jsx';
 import Reveal from '../../../components/Reveal.jsx';
 import CountUp from '../../../components/CountUp.jsx';
 import { AUDIENCES, CERTS, PATHS, RESOURCES, TIERS, WAYS_TO_LEARN } from '../../../content/academy.js';
@@ -15,7 +15,7 @@ export default function Overview() {
   return (
     <>
       <section className="page-hero has-art">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <div>
             <span className="eyebrow">CAID Academy</span>

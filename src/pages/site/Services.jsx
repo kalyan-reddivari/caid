@@ -36,7 +36,7 @@ const SERVICES = [
     icon: 'shield',
     title: 'AI governance and guardrails',
     text: 'Let agents act and keep the proof. Policy on every tool call, approvals bound to the exact values, and a signed record auditors can verify.',
-    points: ['Approval flows in Slack and Teams', 'Policy mapped to SOC 2, the EU AI Act and HIPAA', 'Red-team testing against prompt injection and tool poisoning'],
+    points: ['Approval flows in Slack and Teams', 'Policies written against the frameworks you are audited on', 'Red-team testing against prompt injection and tool poisoning'],
   },
   {
     icon: 'loop',
@@ -44,6 +44,14 @@ const SERVICES = [
     text: 'Run agents like production software: versioned, evaluated on every change, watched in production, and kept within budget.',
     points: ['Regression evals and release gates in CI', 'Tracing, cost and latency per workflow', 'Model routing and fallbacks across providers'],
   },
+];
+
+// Services that don't need AI. Home lists them too, so both pages describe the same firm.
+const CORE_SERVICES = [
+  { icon: 'app', title: 'Custom applications', text: 'Web, mobile and internal tools designed around how your teams already work.' },
+  { icon: 'cube', title: 'Product development', text: 'From discovery to launch for founders and business units building something new.' },
+  { icon: 'cloud', title: 'Cloud and DevOps', text: 'Pipelines, containers, platforms and infrastructure that keep releases routine.' },
+  { icon: 'bulb', title: 'Technology consulting', text: 'Architecture reviews, modernization roadmaps and hands-on technical leadership.' },
 ];
 
 // How far a team has taken AI, and what we build at each step. Most clients start at one and move right.
@@ -54,7 +62,7 @@ const LADDER = [
   { level: 'Collaborate', title: 'Agents work together', text: 'Agents hand work to other agents, across teams and even across companies, under agreed terms.', example: "Your agent opens an incident at your provider's service desk." },
 ];
 
-const FAQ = [
+export const FAQ = [
   { q: 'What is the difference between an assistant and an agent?', a: 'An assistant answers questions. An agent takes steps: it reads from your systems, decides what to do next and prepares or performs an action. That is why agents need tools with the right permissions, approvals for risky actions and a record of what they did. We build both, and most projects start with an assistant.' },
   { q: 'Which models do you use?', a: 'The one that fits the job. We build on Claude, GPT, Gemini and open models, often more than one in the same workflow, and route between them by cost, speed and quality. Your workflows are not tied to one provider.' },
   { q: 'How do you stop an agent from doing something it should not?', a: 'Three layers. The agent acts through tools that carry the signed-in person\'s own access, so it cannot see more than they can. Policy checks every call before it runs. Anything risky waits for a named person to approve the exact values, and every decision is signed and kept.' },
@@ -100,6 +108,26 @@ export default function Services() {
                 <h3>{s.title}</h3>
                 <p className="muted">{s.text}</p>
                 <ul>{s.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-tight">
+        <div className="wrap">
+          <Reveal className="section-head">
+            <div>
+              <h2>Engineering services, with or without AI</h2>
+              <p className="muted">The same in-house team still takes on software and platform work that has no agent in it.</p>
+            </div>
+          </Reveal>
+          <div className="core-services">
+            {CORE_SERVICES.map((c, i) => (
+              <Reveal as="article" key={c.title} className="core-service" delay={(i % 4) * 90}>
+                <IconTile name={c.icon} />
+                <h3>{c.title}</h3>
+                <p className="muted">{c.text}</p>
               </Reveal>
             ))}
           </div>

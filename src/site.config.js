@@ -6,7 +6,7 @@ const SITE = {
   name: 'CAID',
   legalName: 'CAID LLC',
   // Used for canonical URLs, the sitemap and share previews. Override with VITE_SITE_URL at build time.
-  url: (import.meta.env.VITE_SITE_URL || 'https://caid.com').replace(/\/$/, ''),
+  url: (import.meta.env.VITE_SITE_URL || 'https://www.caid-us.com').replace(/\/$/, ''),
   email: 'info@caid-us.com',
   careersEmail: 'careers@caid-us.com',
   // Where the forms are sent: the email functions in api/mail/, which Vercel serves at /api/mail.

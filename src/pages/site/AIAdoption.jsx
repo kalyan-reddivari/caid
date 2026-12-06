@@ -3,7 +3,7 @@ import { AdoptionPathArt, NeuralArt } from '../../components/Graphics.jsx';
 import { IconTile } from '../../components/Icons.jsx';
 import ReadinessCheck from '../../components/ReadinessCheck.jsx';
 import Reveal from '../../components/Reveal.jsx';
-import DotTerrain from '../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../components/fx/SurfaceField.jsx';
 
 const STAGES = [
   { title: 'Assess', text: 'Review data quality, systems and processes, then rank use cases by value and risk.' },
@@ -25,7 +25,7 @@ export default function AIAdoption() {
   return (
     <>
       <section className="page-hero has-art">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <div>
             <span className="eyebrow">AI adoption</span>

@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LearnMiniArt, LoopMiniArt, SpecMiniArt, StackBoard } from '../../components/AIGraphics.jsx';
 import CallButton from '../../components/CallButton.jsx';
@@ -34,41 +33,10 @@ const AI_NATIVE = [
   { Art: LearnMiniArt, title: 'A trained team', text: 'Everyone at CAID, from analysts to engineers, climbs our four-level AI Academy.', to: '/ai-academy', cta: 'Visit the AI Academy' },
 ];
 
-// The highlighted words in the hero headline take turns on wider screens. Screen readers and the
-// prerendered page always get the first phrase; phones and reduced motion keep it fixed.
-const HERO_PHRASES = ['put AI to work', 'end the rekeying', 'prove every action'];
-
+// The highlighted words in the hero headline. One fixed promise (2026-12-05 review): rotating phrases
+// changed the main message every few seconds and were read twice by screen readers.
 function HeroPhrase() {
-  const [i, setI] = useState(-1); // -1: the first phrase, fixed (prerender, phones, reduced motion, too narrow)
-  const ref = useRef(null);
-  const fits = useRef(true);
-  useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 759px)');
-    if (still.matches) return undefined;
-    setI(0);
-    const t = setInterval(() => setI((n) => (fits.current ? (n + 1) % HERO_PHRASES.length : -1)), 3200);
-    return () => clearInterval(t);
-  }, []);
-  // If the longest phrase would overflow the headline at this width, go back to the fixed first phrase.
-  useEffect(() => {
-    const el = ref.current;
-    if (el && el.offsetWidth > el.closest('h1').clientWidth) {
-      fits.current = false;
-      setI(-1);
-    }
-  }, [i]);
-  if (i < 0) return <span className="hl">{HERO_PHRASES[0]}</span>;
-  return (
-    <>
-      <span className="sr-only">{HERO_PHRASES[0]}</span>
-      {/* Every phrase sits in the same grid cell, so the headline keeps the width of the longest and never reflows. */}
-      <span className="hl-swap" aria-hidden="true" ref={ref}>
-        {HERO_PHRASES.map((p, k) => (
-          <span key={k === i ? `on-${i}` : p} className={k === i ? 'hl on' : 'hl'}>{p}</span>
-        ))}
-      </span>
-    </>
-  );
+  return <span className="hl">put AI to work</span>;
 }
 
 export default function Home() {
@@ -121,7 +89,7 @@ export default function Home() {
             {SERVICES.map((s, i) => (
               <Reveal as="article" key={s.title} delay={(i % 3) * 110}>
                 <IconTile name={s.icon} tone={s.ai ? 'amber' : 'teal'} />
-                <h3>{s.title}{s.ai && <span className="tag-ai">AI</span>}</h3>
+                <h3>{s.title}{s.ai && <span className="tag-ai" aria-hidden="true">AI</span>}</h3>
                 <p>{s.text}</p>
               </Reveal>
             ))}
@@ -170,12 +138,12 @@ export default function Home() {
             </Reveal>
           )}
           <div className="home-stack">
-            {HOME_STACK.map(([stage, name, state], i) => (
+            {HOME_STACK.map(([stage, name, state, to], i) => (
               <Reveal key={name} className="home-stack-step" delay={(i % 3) * 90}>
                 <span className="home-stack-n">{i + 1}</span>
                 <div>
                   <span className="small muted">{stage}</span>
-                  <h3>{name}</h3>
+                  <h3><Link className="stretched-link" to={to} data-track={`home-stack:${to}`}>{name}</Link></h3>
                   <span className="pill info">{state}</span>
                 </div>
               </Reveal>
@@ -189,7 +157,7 @@ export default function Home() {
           <Reveal className="section-head">
             <div>
               <h2>How an engagement runs</h2>
-              <p className="muted">Four stages, with a working release at the end of each one.</p>
+              <p className="muted">Four stages, each ending with something you can review and approve.</p>
             </div>
             <Link className="btn btn-ghost" to="/process">See the full process</Link>
           </Reveal>
@@ -208,7 +176,7 @@ export default function Home() {
         <div className="wrap">
           <Reveal className="section-head">
             <div>
-              <h2>One in-house team, every stack</h2>
+              <h2>One in-house team across the stack</h2>
               <p className="muted">
                 Bring us the project, not a staffing plan. We assemble the right mix of people from our own bench
                 and run the whole delivery under one roof.
@@ -236,9 +204,9 @@ export default function Home() {
             <Link className="btn btn-ink" to="/ai-adoption">Explore AI adoption</Link>
           </Reveal>
           <Reveal as="dl" className="facts" delay={120}>
-            <div><dt>Weeks</dt><dd>to a first production release, not quarters. <Link to="/process">See a typical 12-week plan</Link></dd></div>
+            <div><dt>Weeks</dt><dd>to a first production release, not quarters. <Link to="/process">See a typical first-release plan</Link></dd></div>
             <div><dt>One team</dt><dd>for strategy, engineering and support</dd></div>
-            <div><dt>Your IP</dt><dd>code and models you own outright</dd></div>
+            <div><dt>Your IP</dt><dd>the custom code and models we build for you are yours</dd></div>
             <div><dt>Measured</dt><dd>every AI feature ships with evaluation and monitoring</dd></div>
           </Reveal>
         </div>

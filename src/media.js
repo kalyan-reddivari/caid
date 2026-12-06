@@ -61,4 +61,42 @@ const MEDIA = {
 
 export default MEDIA;
 
+// Product demo videos (about 2 minutes, with sound), keyed by the product id in src/content/products.js.
+// Each shows with player controls under that product's drawing on the Products page; the drawing stays.
+// To add one: put the MP4 (H.264 + AAC, faststart) and a poster JPG in public/media/ and add an entry here.
+// A product with no entry (or an empty src) shows no video.
+export const PRODUCT_DEMOS = {
+  'agentcraft-studio': {
+    src: '/media/agentcraft-demo.mp4',
+    poster: '/media/agentcraft-demo-poster.jpg',
+    ratio: '16 / 10',
+    length: '2 min',
+    caption: 'Agentcraft Studio demo: designing, running and testing an agent workflow.',
+  },
+  // Narrated product demos (Dec 2026).
+  underwrit: {
+    src: '/media/underwrit-demo.mp4',
+    poster: '/media/underwrit-demo-poster.jpg',
+    ratio: '16 / 9',
+    length: '2.5 min',
+    caption: 'Narrated Underwrit walkthrough: policy checks on every agent action, approvals that bind to exact values, and evidence that verifies offline.',
+  },
+  orbitward: {
+    src: '/media/orbitward-demo.mp4',
+    poster: '/media/orbitward-demo-poster.jpg',
+    ratio: '16 / 9',
+    length: '2.5 min',
+    caption: 'Narrated Orbitward walkthrough: agents that propose, people who approve, and a signed record of every workflow.',
+  },
+  dryva: {
+    src: '/media/dryva-demo.mp4',
+    poster: '/media/dryva-demo-poster.jpg',
+    ratio: '16 / 9',
+    length: '3 min',
+    caption: 'Dryva demo: a simulated dry run of a workflow, so you can see what it would do before it touches real systems.',
+  },
+};
+
+export const demoFor = (id) => (PRODUCT_DEMOS[id]?.src ? PRODUCT_DEMOS[id] : null);
+
 export const hasMedia = (slot) => !!(slot.src || slot.webm || slot.gif);

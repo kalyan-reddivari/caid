@@ -1,4 +1,4 @@
-import DotTerrain from '../../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../../components/fx/SurfaceField.jsx';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { certById, RESOURCE_TYPES, RESOURCES, TOPICS } from '../../../content/academy.js';
@@ -40,7 +40,7 @@ export default function Resources() {
   return (
     <>
       <section className="page-hero academy-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <span className="eyebrow">Resources</span>
           <h1>Courses, labs, guides, exam prep and open reading</h1>

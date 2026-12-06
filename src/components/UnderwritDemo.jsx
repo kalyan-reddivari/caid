@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { track } from '../utils/track.js';
 
 // A self-contained, scripted walkthrough of what Underwrit does with a risky agent action.
@@ -89,7 +90,7 @@ export default function UnderwritDemo() {
         )}
 
         {state === 'second' && (
-          <p className="uw-wait"><span className="uw-spinner" aria-hidden="true" /> Approved by you. Waiting for the second approver in Slack…</p>
+          <p className="uw-wait"><span className="uw-spinner" aria-hidden="true" /> Approved by you. In this demo, a simulated second approver answers in Slack…</p>
         )}
 
         {done && (
@@ -104,7 +105,13 @@ export default function UnderwritDemo() {
               <div><dt>record</dt><dd className="mono">sha256:{digest(ACTION.tool + decision + time)}…</dd></div>
               <div><dt>signature</dt><dd className="mono">signed, verifiable offline</dd></div>
             </dl>
-            <button type="button" className="link-btn" onClick={reset}>Run it again</button>
+            <div className="uw-next">
+              <a className="btn btn-primary" href="https://underwrit.io" target="_blank" rel="noopener noreferrer" data-track="uw-demo:product">
+                Try Underwrit free <span aria-hidden="true">↗</span><span className="sr-only">(opens underwrit.io in a new tab)</span>
+              </a>
+              <Link className="btn btn-ghost" to="/contact?interest=Products&product=Underwrit#book" data-track="uw-demo:talk">See it in your environment</Link>
+              <button type="button" className="link-btn" onClick={reset}>Run it again</button>
+            </div>
           </div>
         )}
       </div>

@@ -168,9 +168,12 @@ export default function StackMap() {
   const ideas = useMemo(() => pick(selected), [selected]);
   const full = selected.length >= MAX;
 
+  // The idea the visitor picks travels with the brief; it defaults to the first suggestion.
+  const [chosen, setChosen] = useState('');
+  const idea = ideas.find((i) => i.title === chosen) || ideas[0];
   const toggle = (s) => setSelected((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : cur.length >= MAX ? cur : [...cur, s]));
 
-  const briefHref = `/process?systems=${encodeURIComponent(selected.join(', '))}${ideas[0] ? `&idea=${encodeURIComponent(ideas[0].title)}` : ''}#brief`;
+  const briefHref = `/process?systems=${encodeURIComponent(selected.join(', '))}${idea ? `&idea=${encodeURIComponent(idea.title)}` : ''}#brief`;
 
   return (
     <div className="stack-map">
@@ -179,6 +182,8 @@ export default function StackMap() {
         <h2 className="stack-map-title">What do you run today?</h2>
         <p className="stack-map-hint" aria-live="polite">
           {full ? `That's ${MAX}, the most this map shows. Remove one to add another.` : `Pick up to ${MAX} systems. We'll show how we'd connect them.`}
+          {' '}<span className="stack-count">{selected.length} of {MAX} picked.</span>
+          {selected.length > 0 && <> <button type="button" className="link-btn" onClick={() => setSelected([])}>Clear</button></>}
         </p>
       </div>
 
@@ -210,7 +215,14 @@ export default function StackMap() {
         <h3>What we'd likely build first</h3>
         {ideas.length ? (
           <ol>
-            {ideas.map((i) => <li key={i.title}><b>{i.title}.</b> {i.text}</li>)}
+            {ideas.map((i) => (
+              <li key={i.title}>
+                <label className="stack-idea">
+                  <input type="radio" name="stack-idea" checked={idea?.title === i.title} onChange={() => setChosen(i.title)} />
+                  <span><b>{i.title}.</b> {i.text}</span>
+                </label>
+              </li>
+            ))}
           </ol>
         ) : (
           <p className="muted small">Pick at least one system above to see suggestions.</p>
@@ -220,7 +232,7 @@ export default function StackMap() {
             onClick={() => track('stack_map', { systems: selected.join(', ') })}>
             Send this map with a project brief →
           </Link>
-          <span className="small muted">Takes five minutes. A senior consultant replies within one business day.</span>
+          <span className="small muted">Pick the idea that matters most; it goes with your brief. These are illustrative starting points, not a proposal. Running something not listed? Add it in the brief.</span>
         </div>
       </div>
     </div>

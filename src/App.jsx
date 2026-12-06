@@ -5,7 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 import {
   About, AcademyCertifications, AcademyOverview, AcademyPaths, AcademyResources, AcademyTeam, AcademyVerify,
-  AIAdoption, AIEngineering, Careers, Contact, Home, IntegrationGuide, Integrations, Platform, Privacy, Process, Products, Services, Terms,
+  AIAdoption, AIEngineering, Careers, Contact, Home, IntegrationGuide, Integrations, Platform, TrustCenter, Privacy, Process, Products, Services, Terms,
 } from '@site-pages';
 import AcademyLayout from './pages/site/academy/AcademyLayout.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -55,6 +55,7 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="careers" element={<Careers />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="trust" element={<TrustCenter />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />

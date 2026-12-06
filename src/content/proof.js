@@ -30,8 +30,10 @@ export const CLIENTS = [];
 
 export const TEAM = [
   // Photos live in public/team/. Edit the bios freely; they show under each name on the About page.
-  { name: 'Kalyan Reddivari', role: 'Founder', photo: '/team/kalyan.jpg', initials: 'KR',
-    bio: "Sets CAID's direction and works with clients on where integration and AI pay off." },
+  // `linkedin` is optional: add the profile URL to show a LinkedIn link under the bio.
+  { name: 'Kalyan Reddivari', role: 'Founder and CEO', photo: '/team/kalyan.jpg', initials: 'KR', linkedin: '',
+    bio: 'About 18 years in enterprise architecture, platform engineering, systems integration and AI. '
+      + "Sets CAID's direction, leads architecture on client engagements, and works with clients on where integration and AI pay off." },
   // Hidden for now. Uncomment to show them again.
   // { name: 'Sandeep Reddivari', role: 'Co-Founder', photo: '/team/sandeep.jpg', initials: 'SR',
   //   bio: "Builds CAID's client partnerships and keeps every engagement focused on outcomes." },

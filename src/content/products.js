@@ -14,7 +14,8 @@ export const PRODUCTS = [
     id: 'underwrit',
     name: 'Underwrit',
     url: 'https://underwrit.io',
-    status: 'Available now · free edition',
+    status: 'Available · free edition',
+    job: 'Approve risky agent actions and keep evidence auditors can check',
     short: 'free edition', // used in lists such as the roadmap legend
     state: 'pilot',
     category: 'AI agent governance',
@@ -26,11 +27,11 @@ export const PRODUCTS = [
       { icon: 'users', title: 'Holds and two-person approval', text: 'Risky actions wait for named approvers, bound to the exact arguments, with approvals in Slack or Teams.' },
       { icon: 'lock', title: 'Signed, tamper-evident records', text: 'Every decision is hash-chained, signed and timestamped, so the history cannot be quietly changed.' },
       { icon: 'check', title: 'Verify offline', text: 'Evidence packs come with a public verifier, so auditors can check records without trusting the vendor.' },
-      { icon: 'doc', title: 'Policy templates', text: 'Starting policies for many domains, mapped to frameworks such as SOC 2, the EU AI Act and HIPAA.' },
-      { icon: 'book', title: 'Auditor workspace', text: 'A dedicated view for auditors, with records mapped to the frameworks they review against.' },
+      { icon: 'doc', title: 'Policy templates', text: 'Starting policies for common domains, written so your team can map them to the frameworks you are audited against.' },
+      { icon: 'book', title: 'Auditor workspace', text: 'A dedicated view for auditors, with records organized around the controls they review.' },
     ],
     integrations: ['Agent frameworks', 'AI gateways', 'Slack', 'Microsoft Teams'],
-    note: 'Available now: it works end to end, with a free edition to start on.',
+    note: 'Available: it works end to end, with a free edition to start on.',
     cta: 'Get started free',
     art: 'underwrit',
   },
@@ -38,7 +39,8 @@ export const PRODUCTS = [
     id: 'orbitward',
     name: 'Orbitward',
     url: 'https://orbitward.ai',
-    status: 'Available now · guided pilots',
+    status: 'Guided pilot',
+    job: 'Run an internal developer platform with agents inside guardrails',
     short: 'guided pilots', // used in lists such as the roadmap legend
     state: 'pilot',
     category: 'Platform engineering',
@@ -61,8 +63,9 @@ export const PRODUCTS = [
   {
     id: 'agentcraft-studio',
     name: 'Agentcraft Studio',
-    status: 'Free · open source',
-    short: 'free', // used in lists such as the roadmap legend
+    status: 'Private preview · free',
+    job: 'Design and test agent workflows visually, then export them',
+    short: 'free, private preview', // used in lists such as the roadmap legend
     state: 'pilot',
     category: 'Agent workflow design',
     tagline: 'Design agent workflows you can see, test and hand over.',
@@ -77,15 +80,16 @@ export const PRODUCTS = [
       { icon: 'cloud', title: 'Yours to run', text: 'Local first, with Ollama or any OpenAI-compatible model. Export a Python project with the runtime included.' },
     ],
     integrations: ['LangGraph', 'MCP', 'Ollama', 'OpenAI-compatible APIs', 'PDF and DOCX', 'Git'],
-    note: 'Version 0.10. Free to use; the open-source release is being prepared.',
-    cta: 'Ask for early access',
+    note: 'Private preview (version 0.10). Free. We plan to release it as open source; ask to join the preview.',
+    cta: 'Ask to join the preview',
     art: 'agentcraft',
   },
   {
     id: 'dryva',
     name: 'Dryva',
-    status: 'Release candidate · customer-hosted pilots',
-    short: 'release candidate', // used in lists such as the roadmap legend
+    status: 'Guided pilot · customer-hosted',
+    job: 'Prove a workflow leaves the business correct when its tools fail',
+    short: 'guided pilot', // used in lists such as the roadmap legend
     state: 'pilot',
     category: 'Workflow rehearsal',
     tagline: 'Rehearse a workflow\'s failures before your customers do.',
@@ -100,7 +104,7 @@ export const PRODUCTS = [
       { icon: 'users', title: 'Review inbox', text: 'Failing cases arrive with the first broken rule and its state, plus a safe rehearsal of the completion on a copy.' },
     ],
     integrations: ['Python adapters', 'Docker', 'MCP capture', 'GitHub sandboxes', 'JUnit for CI'],
-    note: 'Release candidate (0.2). Validation against real providers is in progress with pilot teams.',
+    note: 'Guided pilots on version 0.2. Validation against real providers is in progress with pilot teams.',
     cta: 'Join the pilot',
     art: 'dryva',
   },
@@ -117,7 +121,7 @@ export const PIPELINE = [
     text: 'A governed MCP gateway for systems of record. Ready-made tools for SAP, Salesforce, Workday, ServiceNow, Dynamics 365, Oracle Fusion, NetSuite, SuccessFactors, HubSpot, Coupa, Jira Service Management and Zendesk that act as the signed-in user, with field-level scoping, rate limits and a write path that hands risky actions to Underwrit.',
     buyers: ['Enterprise architects', 'Integration teams', 'AI platform teams'],
     ga: 'mid-December 2026',
-    built: ['Tools for twelve business systems that act as the signed-in person', 'Approvals that show the record before and after, bound to the exact values', 'Signed receipts, pinned tool definitions, Okta and Entra agent sign-in'],
+    built: ['Tools for twelve business systems, in development, that act as the signed-in person', 'Approvals that show the record before and after, bound to the exact values', 'Signed receipts, pinned tool definitions, Okta and Entra agent sign-in'],
   },
   {
     id: 'groundline',
@@ -185,12 +189,12 @@ export const LAYERS = [
     kicker: 'Design and rehearse',
     name: 'Agentcraft Studio and Dryva',
     text: 'Build agent workflows visually, then prove they leave the business in a correct state before they ship.',
-    points: ['Visual workflow designer on LangGraph, free and open source', 'Fault rehearsals: timeouts, duplicates, outages, denied permissions', 'Release passports that pin the version that passed'],
+    points: ['Visual workflow designer on LangGraph, free, with an open-source release planned', 'Fault rehearsals: timeouts, duplicates, outages, denied permissions', 'Release passports that pin the version that passed'],
   },
   {
     kicker: 'Act',
     name: 'Bridgehead on CAID Core',
-    text: 'Governed MCP tools for twelve business systems, from Salesforce and SAP to Dynamics 365, Oracle and Zendesk, that act as the signed-in person.',
+    text: 'Governed MCP tools, in development, for twelve business systems from Salesforce and SAP to Dynamics 365, Oracle and Zendesk, that act as the signed-in person.',
     points: ['Token exchange per person and system, no shared account', 'Risk tiers set by the values in each call', 'Vendor MCP servers wrapped under the same policy'],
   },
   {
@@ -249,11 +253,11 @@ export const ROADMAP = [
 
 // The product strip on Home, in the order a workflow meets them.
 export const HOME_STACK = [
-  ['Design', 'Agentcraft Studio', 'Free'],
-  ['Rehearse', 'Dryva', 'Release candidate'],
-  ['Approve and prove', 'Underwrit', 'Available now'],
-  ['Run on your platform', 'Orbitward', 'Guided pilots'],
-  ['Act on SAP, Salesforce, Workday', 'Bridgehead', 'In development'],
-  ['Know, watch, fix, predict', 'Groundline · Driftwatch · Pagewise · Modelyard', 'In development'],
-  ['Work across company lines', 'Tradewire', 'In development'],
+  ['Design', 'Agentcraft Studio', 'Private preview · free', '/products#agentcraft-studio'],
+  ['Rehearse', 'Dryva', 'Guided pilot', '/products#dryva'],
+  ['Approve and prove', 'Underwrit', 'Available', '/products#underwrit'],
+  ['Run on your platform', 'Orbitward', 'Guided pilot', '/products#orbitward'],
+  ['Act on SAP, Salesforce, Workday', 'Bridgehead', 'In development', '/products#bridgehead'],
+  ['Know, watch, fix, predict', 'Groundline · Driftwatch · Pagewise · Modelyard', 'In development', '/products#next'],
+  ['Work across company lines', 'Tradewire', 'In development', '/products#tradewire'],
 ];

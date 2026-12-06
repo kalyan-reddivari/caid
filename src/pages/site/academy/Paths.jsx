@@ -1,4 +1,4 @@
-import DotTerrain from '../../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../../components/fx/SurfaceField.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconTile } from '../../../components/Icons.jsx';
@@ -15,7 +15,7 @@ export default function Paths() {
   return (
     <>
       <section className="page-hero academy-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <span className="eyebrow">Learning paths</span>
           <h1>From first prompt to production, by role</h1>
