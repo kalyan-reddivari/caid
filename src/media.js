@@ -78,7 +78,7 @@ export const PRODUCT_DEMOS = {
     src: '/media/underwrit-demo.mp4',
     poster: '/media/underwrit-demo-poster.jpg',
     ratio: '16 / 9',
-    length: '3 min',
+    length: '2.5 min',
     caption: 'Narrated Underwrit walkthrough: policy checks on every agent action, approvals that bind to exact values, and evidence that verifies offline.',
   },
   orbitward: {
