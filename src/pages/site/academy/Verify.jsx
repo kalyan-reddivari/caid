@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../../../api/client.js';
-import DotTerrain from '../../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../../components/fx/SurfaceField.jsx';
 import { certById } from '../../../content/academy.js';
 import { formatDate, linkedInUrl, sampleCredential } from '../../../content/credentials.js';
 import { Badge } from './Credential.jsx';
@@ -75,7 +75,7 @@ export default function Verify() {
   return (
     <>
       <section className="page-hero academy-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <span className="eyebrow">Verify a credential</span>
           <h1>Check a CAID certification</h1>

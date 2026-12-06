@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import SITE from '../../site.config.js';
 import Reveal from '../../components/Reveal.jsx';
 import { IconTile } from '../../components/Icons.jsx';
-import DotTerrain from '../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../components/fx/SurfaceField.jsx';
 
 // Trust center: what CAID can confirm today about security, privacy and compliance, and what it cannot.
 // Every "In place" row must be true of how this site and CAID actually run. Anything not yet true stays
@@ -52,13 +52,6 @@ const CONTROLS = [
     detail: 'No external test report is published here. Ask us about the security testing of a specific product.' },
 ];
 
-// Service providers that process data submitted through this website.
-const SUBPROCESSORS = [
-  { name: 'Vercel', purpose: 'Hosts the website and runs the form functions', data: 'Form submissions in transit, standard request logs' },
-  { name: 'Supabase', purpose: 'Database for inquiries, project briefs, job applications and admin sign-in', data: 'What you enter in our forms, resumes' },
-  { name: 'Namecheap Private Email', purpose: 'Sends form submissions to our team mailbox', data: 'What you enter in our forms' },
-];
-
 // How the products themselves protect what they touch. Each line restates a feature described on the Products page.
 const PRODUCT_SECURITY = [
   { icon: 'shield', name: 'Underwrit', text: 'Checks every agent tool call against policy before it runs, holds risky ones for named approvers, and seals each decision in a hash-chained, signed record that can be verified offline.' },
@@ -72,7 +65,7 @@ export default function TrustCenter() {
   return (
     <>
       <section className="page-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <span className="eyebrow">Trust center</span>
           <h1>What we can confirm, and what we can't yet</h1>
@@ -141,27 +134,6 @@ export default function TrustCenter() {
             ))}
           </div>
           <p className="small muted trust-note">Underwrit and Orbitward also publish their own terms on underwrit.io and orbitward.ai.</p>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <div>
-              <h2>Service providers for this website</h2>
-              <p className="muted">The companies that process what you submit through caid-us.com. Client engagements use the providers agreed in each contract.</p>
-            </div>
-          </Reveal>
-          <div className="table-scroll">
-            <table className="trust-table">
-              <thead><tr><th scope="col">Provider</th><th scope="col">What it does for us</th><th scope="col">Data involved</th></tr></thead>
-              <tbody>
-                {SUBPROCESSORS.map((s) => (
-                  <tr key={s.name}><th scope="row">{s.name}</th><td>{s.purpose}</td><td>{s.data}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
       </section>
 

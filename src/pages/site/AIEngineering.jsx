@@ -5,7 +5,7 @@ import { IconTile } from '../../components/Icons.jsx';
 import MediaClip from '../../components/MediaClip.jsx';
 import Reveal from '../../components/Reveal.jsx';
 import MEDIA from '../../media.js';
-import DotTerrain from '../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../components/fx/SurfaceField.jsx';
 
 const PHASES = [
   {
@@ -72,7 +72,7 @@ export default function AIEngineering() {
   return (
     <>
       <section className="page-hero has-art">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <div>
             <span className="eyebrow">How we build</span>

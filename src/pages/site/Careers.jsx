@@ -6,7 +6,7 @@ import { CareersArt } from '../../components/Graphics.jsx';
 import { LearnMiniArt } from '../../components/AIGraphics.jsx';
 import { ApplyForm, JobCard, JobDetails } from '../../components/careers/JobPosting.jsx';
 import SITE from '../../site.config.js';
-import DotTerrain from '../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../components/fx/SurfaceField.jsx';
 
 const ALL = '';
 const uniq = (values) => [...new Set(values.filter(Boolean))].sort();
@@ -70,7 +70,7 @@ export default function Careers() {
   return (
     <>
       <section className="page-hero has-art">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <div>
             <h1>Careers at CAID</h1>

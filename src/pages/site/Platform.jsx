@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../../components/Reveal.jsx';
 import StackFlow, { LifecycleLoop } from '../../components/StackFlow.jsx';
-import DotTerrain from '../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../components/fx/SurfaceField.jsx';
 import { LAYERS, PRODUCTS, ROADMAP, STACK_INTEGRATIONS as INTEGRATIONS, WEEKS } from '../../content/products.js';
 
 const PROOF = [
@@ -61,7 +61,7 @@ export default function Platform() {
   return (
     <>
       <section className="page-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <div>
             <span className="eyebrow">How the stack works</span>

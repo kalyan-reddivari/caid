@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import CallButton from '../../components/CallButton.jsx';
 import Reveal from '../../components/Reveal.jsx';
-import DotTerrain from '../../components/fx/DotTerrain.jsx';
+import SurfaceField from '../../components/fx/SurfaceField.jsx';
 import { APPROACH, INTEGRATIONS, integrationBySlug } from '../../content/integrations.js';
 import NotFound from '../NotFound.jsx';
 
@@ -28,7 +28,7 @@ export default function Integrations() {
   return (
     <>
       <section className="page-hero">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <span className="eyebrow">Integration guides</span>
           <h1>How we connect the systems you already run</h1>
@@ -103,7 +103,7 @@ export function IntegrationGuide() {
   return (
     <>
       <section className="page-hero has-art">
-        <DotTerrain />
+        <SurfaceField />
         <div className="wrap">
           <div>
             <span className="eyebrow"><Link to="/integrations">Integration guides</Link></span>

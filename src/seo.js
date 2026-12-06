@@ -93,7 +93,7 @@ export const ROUTE_META = {
   },
   '/trust': {
     title: 'Trust center: security, privacy and compliance at CAID',
-    description: 'What CAID can confirm today about security, privacy and compliance, and what it does not claim: form and data handling, client-work safeguards, certifications, service providers and how to report a security issue.',
+    description: 'What CAID can confirm today about security, privacy and compliance, and what it does not claim: form and data handling, client-work safeguards, certifications and how to report a security issue.',
   },
   '/terms': {
     title: 'Website terms of use | CAID',
