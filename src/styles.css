@@ -2364,3 +2364,22 @@ main:focus { outline: none; }
   .product-chooser th, .product-chooser td { border: 0; padding: 0; }
   .product-chooser td:first-child { grid-column: 1 / -1; order: 2; color: var(--ink-soft); }
 }
+
+/* Trust center (2026-12-05) */
+.pill.muted { background: #eceeea; color: var(--ink-soft); }
+.trust-group { margin-top: 2rem; }
+.trust-group h3 { font-size: var(--t-base); margin-bottom: .4rem; }
+.trust-table { width: 100%; border-collapse: collapse; font-size: .95rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.trust-table th, .trust-table td { text-align: left; vertical-align: top; padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
+.trust-table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); font-weight: 600; background: var(--paper); }
+.trust-table tbody th { width: 26%; color: var(--ink); font-weight: 600; }
+.trust-table td:nth-child(2) { width: 140px; white-space: nowrap; }
+.trust-table tr:last-child th, .trust-table tr:last-child td { border-bottom: 0; }
+.trust-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+.trust-note { margin-top: 1.2rem; }
+@media (max-width: 760px) {
+  .trust-cols { grid-template-columns: 1fr; }
+  .trust-table thead { display: none; }
+  .trust-table tr { display: grid; gap: .35rem; padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
+  .trust-table th, .trust-table td { padding: 0; border: 0; width: auto !important; white-space: normal !important; }
+}

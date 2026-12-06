@@ -16,6 +16,7 @@ export { default as Platform } from './pages/site/Platform.jsx';
 export { default as About } from './pages/site/About.jsx';
 export { default as Careers } from './pages/site/Careers.jsx';
 export { default as Contact } from './pages/site/Contact.jsx';
+export { default as TrustCenter } from './pages/site/TrustCenter.jsx';
 export { Privacy, Terms } from './pages/site/Legal.jsx';
 
 export const preloadAll = () => {};

@@ -91,6 +91,10 @@ export const ROUTE_META = {
     title: 'Privacy policy | CAID',
     description: 'What CAID collects through this website, why, how long we keep it and how to ask us to delete it.',
   },
+  '/trust': {
+    title: 'Trust center: security, privacy and compliance at CAID',
+    description: 'What CAID can confirm today about security, privacy and compliance, and what it does not claim: form and data handling, client-work safeguards, certifications, service providers and how to report a security issue.',
+  },
   '/terms': {
     title: 'Website terms of use | CAID',
     description: 'The terms that apply when you use the CAID website.',

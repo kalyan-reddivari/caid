@@ -41,6 +41,7 @@ const NAV = [
     label: 'Company',
     items: [
       { to: '/about', label: 'About', note: 'Who we are and how we work' },
+      { to: '/trust', label: 'Trust center', note: 'Security, privacy and compliance' },
       { to: '/careers', label: 'Careers', note: 'Open roles' },
       { to: '/contact', label: 'Contact', note: 'Email or send us a message' },
     ],
@@ -204,6 +205,7 @@ export default function SiteLayout() {
           <div>
             <h2 className="footer-h">Company</h2>
             <Link to="/about">About</Link>
+            <Link to="/trust">Trust center</Link>
             <Link to="/careers">Careers</Link>
             <Link to="/contact">Contact</Link>
           </div>

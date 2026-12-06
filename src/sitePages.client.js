@@ -28,6 +28,7 @@ export const Platform = page(() => import('./pages/site/Platform.jsx'));
 export const About = page(() => import('./pages/site/About.jsx'));
 export const Careers = page(() => import('./pages/site/Careers.jsx'));
 export const Contact = page(() => import('./pages/site/Contact.jsx'));
+export const TrustCenter = page(() => import('./pages/site/TrustCenter.jsx'));
 export const Privacy = page(() => import('./pages/site/Legal.jsx'), (m) => m.Privacy);
 export const Terms = page(() => import('./pages/site/Legal.jsx'), (m) => m.Terms);
 
